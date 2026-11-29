@@ -1,5 +1,5 @@
 // Daily Reminder — offline app shell. Bump CACHE to force phones to pick up new versions.
-const CACHE = "daily-reminder-v34";
+const CACHE = "daily-reminder-v36";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -7,7 +7,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
   // Live data + fonts always go to the network.
-  if (/alquran\.cloud|open-meteo\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) return;
+  if (/alquran\.cloud|cdn\.islamic\.network|open-meteo\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) return;
   // The page itself: network-first so new versions reach the phone; fall back to cache offline.
   if (e.request.mode === "navigate" || u.pathname.endsWith("/index.html") || u.pathname.endsWith("/")) {
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));

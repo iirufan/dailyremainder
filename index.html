@@ -459,9 +459,15 @@ body.rec-view #treeSide{display:block}
 :root[data-theme="dark"] .tj-madd,:root:not([data-theme="light"]) .tj-madd{color:#f0b06a}
 .taj-legend{display:flex;flex-direction:column;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 10px;font-size:11px}
 .taj-legend>b{font-size:11.5px;color:var(--ink)}
-.tjl-row{display:flex;gap:7px;align-items:baseline}
-.tjl{font-weight:700;white-space:nowrap;min-width:66px} .tjl::before{content:"● "}
-.tjl-s{color:var(--muted);font-size:10.5px;line-height:1.45}
+.tjl-row{display:block;margin-bottom:10px}
+.tjl{font-weight:700;white-space:normal} .tjl::before{content:"● "}
+.tjl-s{display:block;color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:1px}
+.tjl-dv{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif;direction:rtl;unicode-bidi:isolate}
+.taj-legend b.tjl-dv{display:block;text-align:right;color:var(--ink);font-size:12.5px;margin-top:-1px}
+.tjl .tjl-dv{display:inline;font-weight:700}
+.tjl-row .tjl-s.tjl-dv{display:block;text-align:right;font-size:12.5px;line-height:1.7;color:var(--ink);opacity:.95;margin-top:2px}
+.taj-legend em.tjl-dv{display:block;text-align:right;font-size:11.5px;line-height:1.7}
+#lpNote .tjl-dv{display:block;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);margin-top:1px}
 .taj-legend>em{color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
 .rec-tajtog{display:block;width:100%;margin:8px 0 2px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
 .rec-tajtog.on{background:var(--band);color:var(--band-ink);border-color:transparent}
@@ -482,6 +488,14 @@ body.rec-view #treeSide{display:block}
 .sunnah-sub{font-size:11px;color:var(--muted)}
 .sunnah-read{flex:0 0 auto;border:0;border-radius:999px;background:var(--band);color:var(--band-ink);font-weight:700;font-size:12.5px;padding:8px 14px;cursor:pointer;font-family:inherit}
 .sunnah-item.done .sunnah-read{background:transparent;color:var(--on);border:1px solid var(--on)}
+.ay-play{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:8px;opacity:.7;margin-inline-start:6px;vertical-align:middle}
+.ay-play:hover{opacity:1;background:var(--line)}
+.ay-play.playing{opacity:1;background:var(--band);border-radius:50%;animation:aypulse 1s ease-in-out infinite}
+@keyframes aypulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.kahf-ayah.playing,.rec-ayah.playing{box-shadow:0 0 0 2px var(--band) inset;border-radius:10px}
+.rb-ayah.playing{background:var(--band);color:var(--band-ink)}
+.pr-playall{display:block;width:100%;margin:2px 0 10px;border:1px solid var(--band);background:transparent;color:var(--band);border-radius:999px;padding:10px 6px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pr-playall.on{background:var(--band);color:var(--band-ink)}
 .cmt-cfg{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
 .cmt-cfg>summary{padding:11px 0;cursor:pointer;font-size:13px;color:var(--muted);list-style:none}
 .cmt-cfg>summary::-webkit-details-marker{display:none}
@@ -877,7 +891,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 67</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 69</p>
     </details>
   </section>
 
@@ -2374,10 +2388,12 @@ function paintBatch(){
       if(needsBism(o)&&o.sn!==lastS) inner+=`<div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div>`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar;
       const trans = recTrans ? `${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${o.en}</div>` : "";
-      inner+=`<div class="rec-ayah${read?' read':''}"><div class="rec-ref">${o.s} · ${o.sn}:${o.ni}</div><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${trans}<button class="rec-read" data-g="${g}">${read?"✓ Read":"Mark read"}</button></div>`;
+      inner+=`<div class="rec-ayah${read?' read':''}"><div class="rec-ref">${o.s} · ${o.sn}:${o.ni}<button class="ay-play" data-g="${g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button></div><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${trans}<button class="rec-read" data-g="${g}">${read?"✓ Read":"Mark read"}</button></div>`;
     });
-    list.innerHTML=inner+`<div class="rec-booktip">🔤 Can't read a word? Tap it to see the letters.</div>`;
+    list.innerHTML=inner+`<div class="rec-booktip">🔤 Can't read a word? Tap it to see the letters.　🔊 Tap the speaker to hear Al-Ḥuṣarī.</div>`;
     list.querySelectorAll(".rec-read").forEach(b=>b.onclick=()=>markAyahRead(+b.dataset.g));
+    list.querySelectorAll(".ay-play").forEach(b=>b.onclick=e=>{ e.stopPropagation(); playReciteAyah(+b.dataset.g,false); });
+    markPlaying(_recG);
   }
   updateStyleSeg();
   const mark=$("recMark"); if(mark) mark.textContent = batchRead.size>=batchItems.length && batchItems.length ? "✓ Finish today's reading" : "✓ Mark all as read";
@@ -2734,6 +2750,7 @@ function renderPrBody(){
   const body=$("prBody"); if(!body)return;
   const upto=prUpto(), total=_prItems.length, pct=total?Math.round(upto/total*100):0;
   let html=prControls()+`<div class="kahf-prog"><div class="kahf-prog-bar"><i style="width:${pct}%"></i></div><span class="kahf-prog-t">${upto} / ${total} read</span></div>`;
+  html+=`<button class="pr-playall" id="prPlayAll">▶ Play — Al-Ḥuṣarī</button>`;
   if(tajColor) html+=tajLegendHtml();
   if(recTranslit&&recStyle!=="book") html+=`<div class="pr-trnote">Pronunciation follows tajwīd: silent letters are dropped and the sun-letter lām merges (e.g. <b>ash-shams</b>, <b>ar-raḥmān</b>). Tap a word to see each letter. Listen to a qāriʾ to perfect it.</div>`;
   let lastS=null;
@@ -2742,7 +2759,7 @@ function renderPrBody(){
     _prItems.forEach((o,idx)=>{
       if(needsBism(o)&&o.sn!==lastS){ html+=`</div><div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div><div class="rec-book" dir="rtl" lang="ar">`; }
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
-      html+=`<span class="rb-ayah${read?' read':''}" data-k="${idx+1}">${qwrap(ar)}<span class="rb-num" data-k="${idx+1}">${toArabicNum(o.ni)}</span> </span>`;
+      html+=`<span class="rb-ayah${read?' read':''}" data-k="${idx+1}" data-g="${o.g}">${qwrap(ar)}<span class="rb-num" data-k="${idx+1}">${toArabicNum(o.ni)}</span> </span>`;
     });
     html+=`</div><div class="rec-booktip">Tap an āyah number to mark read up to there · tap a word for its letters</div>`;
   } else {
@@ -2751,7 +2768,7 @@ function renderPrBody(){
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
       const translit=recTranslit?`<div class="pr-tr">${esc(tajweedSoundLine(ar))}</div>`:"";
       const trans=recTrans?`${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${esc(o.en)}</div>`:"";
-      html+=`<div class="kahf-ayah${read?' read':''}"><span class="num">${o.sn}:${o.ni}</span><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
+      html+=`<div class="kahf-ayah${read?' read':''}"><span class="num">${o.sn}:${o.ni}</span><button class="ay-play" data-g="${o.g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
     });
   }
   html+=`<button class="plan-start" id="prDone" style="width:100%;margin-top:8px">✓ I've read this portion</button>`;
@@ -2759,10 +2776,38 @@ function renderPrBody(){
   body.querySelectorAll(".pr-style button").forEach(b=>b.onclick=()=>{ recStyle=b.dataset.ps; store.set("rec_style",recStyle); updateStyleSeg(); renderPrBody(); });
   body.querySelectorAll(".pr-tog button").forEach(b=>b.onclick=()=>{ const t=b.dataset.pt; if(t==="trans"){ recTrans=!recTrans; store.set("rec_trans",recTrans); const cb=$("recTransOn"); if(cb)cb.checked=recTrans; } else if(t==="taj"){ tajColor=!tajColor; store.set("rec_tajweed",tajColor); if(typeof updateTajUI==="function")updateTajUI(); } else { recTranslit=!recTranslit; store.set("rec_translit",recTranslit); } renderPrBody(); });
   body.querySelectorAll(".kahf-read").forEach(btn=>btn.onclick=()=>{ const k=+btn.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
+  body.querySelectorAll(".ay-play").forEach(b=>b.onclick=e=>{ e.stopPropagation(); playReciteAyah(+b.dataset.g,false); });
+  const pall=$("prPlayAll"); if(pall)pall.onclick=()=>playRecitePortion(_prItems);
+  markPlaying(_recG);
   body.querySelectorAll(".rb-num").forEach(nel=>nel.onclick=ev=>{ ev.stopPropagation(); const k=+nel.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   const done=$("prDone"); if(done)done.onclick=()=>{ if(_prCtx&&_prCtx.sunnah) markSunnahDone(_prCtx.sid,true); else setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
 }
-function closePlanReader(){ const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="hidden";}catch(e){} }
+function closePlanReader(){ stopRecite(); const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="hidden";}catch(e){} }
+/* ---- Recitation audio: Shaykh Maḥmūd Khalīl al-Ḥuṣarī (muʿallim / teaching), per āyah ---- */
+const HUSARY_BASE="https://cdn.islamic.network/quran/audio/128/ar.husary/";
+let _recAudio=null,_recG=null,_recQueue=null,_recQi=0;
+function husaryUrl(g){ return HUSARY_BASE+g+".mp3"; }
+function markPlaying(g){
+  document.querySelectorAll(".ay-play.playing,.kahf-ayah.playing,.rec-ayah.playing,.rb-ayah.playing").forEach(x=>x.classList.remove("playing"));
+  if(g!=null) document.querySelectorAll(`[data-g="${g}"]`).forEach(el=>{ if(el.classList.contains("ay-play")||el.classList.contains("rb-ayah"))el.classList.add("playing"); const c=el.closest&&el.closest(".kahf-ayah,.rec-ayah"); if(c)c.classList.add("playing"); });
+  const pa=$("prPlayAll"); if(pa){ pa.classList.toggle("on",!!_recQueue); pa.textContent=_recQueue?"■ Stop recitation":"▶ Play — Al-Ḥuṣarī"; }
+}
+function _stopAudioEl(){ try{ if(_recAudio){ _recAudio.pause(); _recAudio.onended=null; _recAudio.onerror=null; } }catch(e){} _recAudio=null; _recG=null; }
+function stopRecite(){ _stopAudioEl(); _recQueue=null; markPlaying(null); }
+function playReciteAyah(g,chain){
+  if(!chain && _recG===g && _recAudio){ stopRecite(); return; }   // tap the playing āyah → stop
+  _stopAudioEl(); if(!chain)_recQueue=null;
+  const a=new Audio(husaryUrl(g)); _recAudio=a; _recG=g; markPlaying(g);
+  a.onended=()=>{ if(_recQueue&&chain){ _recQi++; if(_recQi<_recQueue.length){ playReciteAyah(_recQueue[_recQi],true); return; } _recQueue=null; } stopRecite(); };
+  a.onerror=()=>{ toast("Couldn't load the recitation — check your connection."); stopRecite(); };
+  try{ a.play().catch(()=>{}); }catch(e){}
+  const el=document.querySelector(`[data-g="${g}"]`); if(el){ const c=el.closest?el.closest(".kahf-ayah,.rec-ayah,.rb-ayah"):null; if(c)try{c.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){} }
+}
+function playRecitePortion(items){
+  if(_recQueue){ stopRecite(); return; }
+  const gs=(items||[]).map(o=>o.g).filter(x=>x!=null); if(!gs.length)return;
+  _recQueue=gs; _recQi=0; playReciteAyah(gs[0],true);
+}
 /* ---- Sunnah readings after specific prayers (Yā-Sīn, al-Wāqiʿah, al-Mulk, Baqarah 2:285–286) ---- */
 const DAILY_SUNNAH=[
   {id:"yasin",pk:"fajr",prayer:"Fajr",surah:36,name:"Sūrat Yā-Sīn",from:1,to:83},
@@ -3013,8 +3058,10 @@ function tajweedColorHtml(ar){
 }
 function tajLegendHtml(){ const order=["ghunnah","ikhfa","idgham","iqlab","qalqalah","madd"];
   return `<div class="taj-legend"><b>Tajwīd colours — how to read each one</b>`+
-  order.map(r=>`<span class="tjl-row"><span class="tjl tj-${r}">${esc(TJ_NAME[r])}</span><span class="tjl-s">${esc(TJ_SOUND[r])}</span></span>`).join("")+
-  `<em>A learning aid — follow a qualified teacher and listen to a qāriʾ to perfect the sounds.</em></div>`; }
+  `<b class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_TITLE}</b>`+
+  order.map(r=>`<span class="tjl-row"><span class="tjl tj-${r}">${esc(TJ_NAME[r])} · <span class="tjl-dv" lang="dv" dir="rtl">${TJ_NAME_DV[r]}</span></span><span class="tjl-s">${esc(TJ_SOUND[r])}</span><span class="tjl-s tjl-dv" lang="dv" dir="rtl">${TJ_SOUND_DV[r]}</span></span>`).join("")+
+  `<em>A learning aid — follow a qualified teacher and listen to a qāriʾ to perfect the sounds.</em>`+
+  `<em class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_FOOT}</em></div>`; }
 function qwrap(t){ return tajColor ? tajweedColorHtml(t) : qwrapPlain(t); }
 const AR_MARKS="ًٌٍَُِّْٰٕٖۣ۪ۭٓٔٗ٘ۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬";
 function isArMark(ch){ return AR_MARKS.indexOf(ch)>=0; }
@@ -3094,6 +3141,18 @@ const TJ_SOUND={
   iqlab:"read the n as a nasal m (e.g. min baʿd → mim baʿd)",
   madd:"stretch the vowel longer — about 4 to 6 counts"
 };
+// Dhivehi (Thaana) names & how-to, as provided by the user.
+const TJ_NAME_DV={ghunnah:"ޣުންނަ",ikhfa:"އިޚްފާ",idgham:"އިދްޣާމް",iqlab:"އިޤްލާބު",qalqalah:"ޤަލްޤަލާ",madd:"މައްދަ"};
+const TJ_SOUND_DV={
+  ghunnah:"ނޭފަތުގެ އެތެރެއިން އަޑު ނެރުން — 'ނ' ނުވަތަ 'މ' ގެ އަޑު ގާތްގަނޑަކަށް 2 ޙަރަކާތުގެ މިންވަރަށް ދަމާލުން",
+  ikhfa:"'ނ' ގެ އަޑު މަޑުކޮށްލުމަށްފަހު ލުއި ގޮތަކަށް ނޭފަތުން ނެރެ، ޖެހިގެން އަންނަ އަކުރާ ގުޅުވާލުން",
+  idgham:"'ނ' ގެ އަޑު ޖެހިގެން އަންނަ އަކުރާ އެއްކޮށްލުން — އެ އަކުރު ތަޝްދީދު ވާނެ (މިސާލަކަށް: min rabbihim → mir-rabbihim)",
+  iqlab:"'ނ' ގެ އަޑު، ނޭފަތުގެ އެހީގައި 'މ' ގެ އަޑަށް ބަދަލުކޮށްގެން ކިޔުން (މިސާލަކަށް: min baʿd → mim baʿd)",
+  qalqalah:"އަކުރު ކިޔާއިރު ލުއި ގުޑުމެއް ނުވަތަ ޖަހާލުމެއް ގެނައުން (ق، ط، ب، ج، د)",
+  madd:"ފިލީގެ އަޑު ދިގުކޮށްލުން — ގާތްގަނޑަކަށް 4 އިން 6 ޙަރަކާތުގެ މިންވަރަށް"
+};
+const TJ_LEGEND_DV_TITLE="ތަޖުވީދު ކުލަތައް — ކޮންމެ ކުލައެއް ކިޔާނެ ގޮތް";
+const TJ_LEGEND_DV_FOOT="މިއީ އުނގެނުމަށް އެހީތެރިވެދޭ އެއްޗެކެވެ — އަޑުތައް އެންމެ ފުރިހަމަ ގޮތުގައި ދަސްކުރުމަށްޓަކައި، ކަމުގެ ޤާބިލު އުސްތާޛަކަށް ތަބާވެ، ޤާރީއެއްގެ ކިޔެވުން އަޑުއައްސަވާށެވެ.";
 // Pronunciation line that also applies the cross-word SOUND changes of tajwīd (idghām, iqlāb).
 function tajweedSoundLine(ar){
   const words=String(ar||"").trim().split(/\s+/);
@@ -3131,7 +3190,7 @@ function openLetters(word){
   const note=$("lpNote"); if(note){ const bits=[];
     if(anySilent)bits.push("Grey letters are <b>not sounded</b>");
     if(anyMerge)bits.push("the sun-letter lām <b>merges</b> into the next letter and doubles it");
-    const rs=Object.keys(seen).map(r=>`<span class="tj tj-${r}">${esc(TJ_NAME[r])}</span> — ${esc(TJ_SOUND[r])}`);
+    const rs=Object.keys(seen).map(r=>`<span class="tj tj-${r}">${esc(TJ_NAME[r])}</span> — ${esc(TJ_SOUND[r])}${TJ_SOUND_DV[r]?`<br><span class="tjl-dv" lang="dv" dir="rtl">${TJ_SOUND_DV[r]}</span>`:""}`);
     let html = bits.length ? "💡 "+bits.join(" · ")+"." : "";
     if(rs.length) html += (html?"<br>":"")+"🎨 "+rs.join("<br>🎨 ");
     note.innerHTML = html ? html+"<br><em>Listen to a qāriʾ to perfect it.</em>" : "Read right to left. Listen to a qāriʾ to perfect the sounds."; }
@@ -3200,6 +3259,7 @@ function show(v){
   if(!VIEWS[v])v="recite";
   try{ document.body.dataset.view=v; }catch(_){ }
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+  try{ stopRecite(); }catch(_){}
   for(const [name,btn] of Object.entries(VIEWS)) $(btn).setAttribute("aria-current",String(name===v));
   try{ document.body.classList.toggle("rec-view",v==="recite"); }catch(_){}
   if(v==="recite"){ renderRecite(); renderRamadan(); renderSpecial(); renderSunnah(); requestAnimationFrame(()=>renderTree()); } if(v==="azkar")renderAzkar(); if(v==="tasbih"){ renderTasbih(); renderDua(); } if(v==="qibla")renderQibla(); if(v==="duas")renderDuas();
