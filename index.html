@@ -447,6 +447,28 @@ body.rec-view #treeSide{display:block}
 .pr-tog button.on{background:var(--band);color:var(--band-ink);border-color:var(--band)}
 .pr-bism{font-family:var(--f-ar);font-size:24px;text-align:center;direction:rtl;color:var(--ink);padding:10px 0 8px;border-bottom:1px dashed var(--line);margin:6px 0 10px}
 .pr-tr{font-size:13px;color:var(--brass);font-style:italic;line-height:1.55;direction:ltr}
+.pr-trnote{font-size:11.5px;color:var(--muted);line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px}
+.cmt-cfg{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
+.cmt-cfg>summary{padding:11px 0;cursor:pointer;font-size:13px;color:var(--muted);list-style:none}
+.cmt-cfg>summary::-webkit-details-marker{display:none}
+.cmt-cfg-in{display:grid;gap:9px;padding:2px 0 13px}
+.cmt-cfg-in label{display:grid;gap:4px;font-size:12.5px;color:var(--ink)}
+.cmt-cfg-in input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit}
+.cmt-post{padding:12px 16px 6px;max-width:680px;margin:0 auto;width:100%;display:grid;gap:8px}
+.cmt-post input,.cmt-post textarea{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:10px 12px;font-size:15px;font-family:inherit;width:100%;resize:vertical}
+.cmt-post input:focus,.cmt-post textarea:focus{outline:none;border-color:var(--band)}
+.cmt-post-row{display:flex;gap:8px;align-items:center}
+.cmt-unlock{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.cmt-unlock.on{background:var(--brass);color:#1b1205;border-color:var(--brass)}
+.cmt-send{margin-left:auto;border:0;background:var(--band);color:var(--band-ink);border-radius:999px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.cmt-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--surface);display:grid;gap:4px}
+.cmt-head{display:flex;align-items:baseline;gap:8px}
+.cmt-name{font-size:14px;font-weight:600;color:var(--ink)}
+.cmt-time{font-size:11px;color:var(--muted);font-family:var(--f-mono)}
+.cmt-del{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:0 2px}
+.cmt-msg{font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.cmt-empty,.cmt-setup{font-size:13.5px;color:var(--muted);text-align:center;line-height:1.6;padding:16px 8px}
+.cmt-setup b{color:var(--ink)}
 .qw{cursor:pointer;border-radius:5px;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .qw.qw-lit{background:color-mix(in srgb,var(--brass) 28%,transparent)}
 #letterPop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:grid;place-items:end center}
@@ -459,6 +481,13 @@ body.rec-view #treeSide{display:block}
 .lp-glyph{font-family:var(--f-ar);font-size:34px;color:var(--ink);line-height:1.5;direction:rtl}
 .lp-name{font-size:11px;color:var(--muted);margin-top:5px}
 .lp-tr{font-size:13px;color:var(--brass);font-weight:700;margin-top:2px;direction:ltr}
+.lp-tag{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-top:4px;border-radius:5px;padding:1px 4px;display:inline-block}
+.lp-silent{opacity:.5;border-style:dashed}
+.lp-silent .lp-glyph{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(150,120,70,.5)}
+.lp-silent .lp-tr{color:var(--muted)} .lp-silent .lp-tag{background:rgba(120,120,120,.18);color:var(--muted)}
+.lp-merge{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset}
+.lp-merge .lp-tag{background:rgba(176,141,87,.2);color:var(--brass)}
+.lp-wasl .lp-tag{background:rgba(176,141,87,.14);color:var(--brass)}
 .lp-say{margin:16px auto 0;display:block;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
 .lp-note{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
 .srch .srch-res,.srch .srch-quick{align-content:start}
@@ -623,6 +652,7 @@ body.rec-view #treeSide{display:block}
       <div style="display:flex;align-items:center;gap:12px">
         <button class="theme-btn" id="searchBtn" aria-label="Search the Qur'ān" title="Search the Qur'ān">🔍</button>
         <button class="theme-btn" id="shareBtn" aria-label="Share app" title="Share app">📤</button>
+        <button class="theme-btn" id="cmtBtn" aria-label="Feedback and comments" title="Feedback &amp; comments">💬</button>
         <button class="theme-btn" id="themeBtn" aria-label="Change theme" title="Change theme">☀︎</button>
         <div class="dates"><div class="hijri" id="hijri"></div><div id="greg"></div></div>
       </div>
@@ -784,6 +814,18 @@ body.rec-view #treeSide{display:block}
       </label>
       <button class="btn-brass" id="shareBtn2" style="width:100%">📤 Share this app</button>
 
+      <button class="btn-brass" id="cmtBtn2" style="width:100%">💬 Feedback &amp; comments</button>
+      <details class="cmt-cfg">
+        <summary>Set up the comment board (owner, one time)</summary>
+        <div class="cmt-cfg-in">
+          <p class="note">All users share one message board, so it needs a free Firebase database. Create one at <b>console.firebase.google.com</b> → add a Web app → enable <b>Firestore</b> (test mode), then paste below. Full steps are in the README.</p>
+          <label>Firebase Project ID<input type="text" id="fbPid" autocomplete="off" placeholder="my-app-12345"></label>
+          <label>Web API key<input type="text" id="fbKey" autocomplete="off" placeholder="AIza…"></label>
+          <label>Owner passcode (to delete messages)<input type="text" id="fbOwner" autocomplete="off" placeholder="choose a secret"></label>
+          <button class="btn-brass" id="fbSave">Save comment settings</button>
+        </div>
+      </details>
+
       <div class="actions">
         <button id="test">Play test sound</button>
         <p class="note" style="flex:1;min-width:180px">Tap a bell beside a prayer to silence it. Reminders ring only while this page is open.</p>
@@ -804,7 +846,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 59</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 61</p>
     </details>
   </section>
 
@@ -1058,6 +1100,22 @@ body.rec-view #treeSide{display:block}
   <div class="kahf-body" id="prBody"></div>
 </div>
 
+<div class="kahf srch" id="commentsModal" hidden>
+  <div class="kahf-head">
+    <div><div class="kahf-t">Feedback &amp; Comments</div><div class="kahf-s" id="cmtSub">Share your thoughts with everyone</div></div>
+    <button class="kahf-x" id="cmtClose" aria-label="Close">✕</button>
+  </div>
+  <div class="cmt-post">
+    <input id="cmtName" type="text" maxlength="40" autocomplete="off" placeholder="Your name (optional)">
+    <textarea id="cmtText" maxlength="1000" rows="2" placeholder="Write a comment or feedback…"></textarea>
+    <div class="cmt-post-row">
+      <button class="cmt-unlock" id="cmtUnlock">🔑 Moderator</button>
+      <button class="cmt-send" id="cmtSend">Post</button>
+    </div>
+  </div>
+  <div class="kahf-body" id="cmtBody"></div>
+</div>
+
 <div id="letterPop" hidden>
   <div class="lp-card">
     <button class="lp-x" id="lpClose" aria-label="Close">✕</button>
@@ -1065,7 +1123,7 @@ body.rec-view #treeSide{display:block}
     <div class="lp-translit" id="lpTranslit"></div>
     <div class="lp-letters" id="lpLetters"></div>
     <button class="lp-say" id="lpSay" hidden>🔊 Sound it out</button>
-    <div class="lp-note">Each letter on its own, read right to left. Tap a word to break it down (long-press in Book mode).</div>
+    <div class="lp-note" id="lpNote">Each letter on its own, read right to left. Tap a word to break it down (long-press in Book mode).</div>
   </div>
 </div>
 
@@ -2541,15 +2599,15 @@ function setPlanPortion(i,portions,val){
 }
 // Fetch a global āyah range (ps..pe), one request per sūrah it spans
 async function fetchRange(ps,pe){
-  const dvEd=await getDvEdition(), eds="quran-uthmani,en.sahih,en.transliteration"+(dvEd?","+dvEd:""), out=[]; let g=ps;
+  const dvEd=await getDvEdition(), eds="quran-uthmani,en.sahih"+(dvEd?","+dvEd:""), out=[]; let g=ps;
   while(g<=pe){
     const info=surahInfoFor(g), sn=info.surah, startG=info.endGlobal-info.len+1;
     const fromNi=g-startG+1, toG=Math.min(pe,info.endGlobal), toNi=toG-startG+1;
     const r=await fetch(`https://api.alquran.cloud/v1/surah/${sn}/editions/${eds}`,{cache:"force-cache"});
     if(!r.ok)throw new Error("net"); const j=await r.json(), d=(j&&j.data)||[];
-    const aA=d[0].ayahs, eA=d[1]?d[1].ayahs:[], trA=d[2]?d[2].ayahs:[], dA=(dvEd&&d[3])?d[3].ayahs:null, nm=d[0].englishName;
-    for(let ni=fromNi; ni<=toNi; ni++){ const a=aA[ni-1]; if(!a)continue; const e=eA[ni-1], trt=trA[ni-1], dvt=dA?dA[ni-1]:null;
-      out.push({g:startG+ni-1, ar:a.text, en:e?e.text:"", tr:trt?trt.text:"", dv:(dvt&&isThaana(dvt.text))?dvt.text:null, s:nm, sn, ni}); }
+    const aA=d[0].ayahs, eA=d[1]?d[1].ayahs:[], dA=(dvEd&&d[2])?d[2].ayahs:null, nm=d[0].englishName;
+    for(let ni=fromNi; ni<=toNi; ni++){ const a=aA[ni-1]; if(!a)continue; const e=eA[ni-1], dvt=dA?dA[ni-1]:null;
+      out.push({g:startG+ni-1, ar:a.text, en:e?e.text:"", dv:(dvt&&isThaana(dvt.text))?dvt.text:null, s:nm, sn, ni}); }
     g=toG+1;
   }
   return out;
@@ -2580,6 +2638,7 @@ function renderPrBody(){
   const body=$("prBody"); if(!body)return;
   const upto=prUpto(), total=_prItems.length, pct=total?Math.round(upto/total*100):0;
   let html=prControls()+`<div class="kahf-prog"><div class="kahf-prog-bar"><i style="width:${pct}%"></i></div><span class="kahf-prog-t">${upto} / ${total} read</span></div>`;
+  if(recTranslit&&recStyle!=="book") html+=`<div class="pr-trnote">Pronunciation follows tajwīd: silent letters are dropped and the sun-letter lām merges (e.g. <b>ash-shams</b>, <b>ar-raḥmān</b>). Tap a word to see each letter. Listen to a qāriʾ to perfect it.</div>`;
   let lastS=null;
   if(recStyle==="book"){
     html+=`<div class="rec-book" dir="rtl" lang="ar">`;
@@ -2593,7 +2652,7 @@ function renderPrBody(){
     _prItems.forEach((o,idx)=>{
       if(needsBism(o)&&o.sn!==lastS) html+=`<div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div>`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
-      const translit=recTranslit&&o.tr?`<div class="pr-tr">${esc(o.tr)}</div>`:"";
+      const translit=recTranslit?`<div class="pr-tr">${esc(tajweedLine(ar))}</div>`:"";
       const trans=recTrans?`${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${esc(o.en)}</div>`:"";
       html+=`<div class="kahf-ayah${read?' read':''}"><span class="num">${o.sn}:${o.ni}</span><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
     });
@@ -2762,7 +2821,12 @@ function qwrap(t){ return String(t).split(/(\s+)/).map(tok=>/\S/.test(tok)?`<spa
 const AR_MARKS="ًٌٍَُِّْٰٕٖۣ۪ۭٓٔٗ٘ۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬";
 function isArMark(ch){ return AR_MARKS.indexOf(ch)>=0; }
 const AR_VOWEL={ "َ":"a","ُ":"u","ِ":"i","ً":"an","ٌ":"un","ٍ":"in","ْ":"" };
-const AR_LETTERS={ "ا":["alif","ā"],"أ":["alif + hamza","ʾa"],"إ":["alif + hamza","ʾi"],"آ":["alif madda","ʾā"],"ٱ":["alif waṣla","a"],"ب":["bā'","b"],"ت":["tā'","t"],"ث":["thā'","th"],"ج":["jīm","j"],"ح":["ḥā'","ḥ"],"خ":["khā'","kh"],"د":["dāl","d"],"ذ":["dhāl","dh"],"ر":["rā'","r"],"ز":["zāy","z"],"س":["sīn","s"],"ش":["shīn","sh"],"ص":["ṣād","ṣ"],"ض":["ḍād","ḍ"],"ط":["ṭā'","ṭ"],"ظ":["ẓā'","ẓ"],"ع":["ʿayn","ʿ"],"غ":["ghayn","gh"],"ف":["fā'","f"],"ق":["qāf","q"],"ك":["kāf","k"],"ل":["lām","l"],"م":["mīm","m"],"ن":["nūn","n"],"ه":["hā'","h"],"ة":["tā' marbūṭa","h"],"و":["wāw","w"],"ؤ":["wāw + hamza","ʾ"],"ي":["yā'","y"],"ئ":["yā' + hamza","ʾ"],"ى":["alif maqṣūra","ā"],"ء":["hamza","ʾ"] };
+const AR_LETTERS={ "ا":["alif","ā"],"أ":["alif + hamza","ʾ"],"إ":["alif + hamza","ʾ"],"آ":["alif madda","ʾā"],"ٱ":["alif waṣla","a"],"ب":["bā'","b"],"ت":["tā'","t"],"ث":["thā'","th"],"ج":["jīm","j"],"ح":["ḥā'","ḥ"],"خ":["khā'","kh"],"د":["dāl","d"],"ذ":["dhāl","dh"],"ر":["rā'","r"],"ز":["zāy","z"],"س":["sīn","s"],"ش":["shīn","sh"],"ص":["ṣād","ṣ"],"ض":["ḍād","ḍ"],"ط":["ṭā'","ṭ"],"ظ":["ẓā'","ẓ"],"ع":["ʿayn","ʿ"],"غ":["ghayn","gh"],"ف":["fā'","f"],"ق":["qāf","q"],"ك":["kāf","k"],"ل":["lām","l"],"م":["mīm","m"],"ن":["nūn","n"],"ه":["hā'","h"],"ة":["tā' marbūṭa","h"],"و":["wāw","w"],"ؤ":["wāw + hamza","ʾ"],"ي":["yā'","y"],"ئ":["yā' + hamza","ʾ"],"ى":["alif maqṣūra","ā"],"ء":["hamza","ʾ"] };
+// Sun letters: after "al", the lām is SILENT and the sun letter is doubled (shadda). Everything
+// else keeps the lām ("al-" moon letters). This, long vowels (madd) and silent spelling-letters
+// are what make the reading follow tajwīd — how the word is actually pronounced, not letter-by-letter.
+const SUN="تثدذرزسشصضطظلن";
+const isSun=ch=>SUN.indexOf(ch)>=0;
 function analyzeWord(w){
   const cl=[];
   for(const ch of String(w)){
@@ -2771,20 +2835,66 @@ function analyzeWord(w){
     if(!/[ء-يٱ-ۓٰ]/.test(ch))continue;
     cl.push({base:ch,marks:[]});
   }
-  let full="";
-  for(const c of cl){
-    const info=AR_LETTERS[c.base]||[c.base,""]; c.name=info[0]; const cons=info[1];
-    const shadda=c.marks.indexOf("ّ")>=0; let vowel="";
-    for(const m of c.marks){ if(m==="ٰ")vowel="ā"; else if(AR_VOWEL[m]!==undefined && m!=="ّ")vowel=AR_VOWEL[m]; }
-    const t=shadda?cons+cons:cons; c.translit=(t+vowel)||"·"; full+=t+vowel;
+  const vowelOf=c=>{ let v=null; for(const m of c.marks){ if(m==="ٰ")v="ā"; else if(m==="ّ")continue; else if(AR_VOWEL[m]!==undefined)v=AR_VOWEL[m]; } return v; };
+  const hasSukun=c=>c.marks.indexOf("ْ")>=0;
+  const bare=c=>c.marks.filter(m=>m!=="ـ").length===0;
+  const shad=c=>c.marks.indexOf("ّ")>=0;
+  // 1) Definite article (ا|ٱ|أ|إ)+ل, optionally after one attached prefix (وَ فَ بِ كَ لِ تَ):
+  //    lām is silent before a sun letter (which doubles); the alif is a connecting (waṣl) alif.
+  let art=null, ai=-1;
+  if(cl.length>=3 && /[اٱأإ]/.test(cl[0].base) && cl[1].base==="ل") ai=0;
+  else if(cl.length>=4 && "وفبكلت".indexOf(cl[0].base)>=0 && /[اٱ]/.test(cl[1].base) && cl[2].base==="ل") ai=1;
+  if(ai>=0){
+    const A=cl[ai], L=cl[ai+1], N=cl[ai+2];
+    A.wasl=ai>0 ? "a connecting alif — not sounded here, it joins the letter before"
+                : "sounded only when you begin reading here — silent when joined to the word before";
+    if(ai>0) A.silent=A.wasl;
+    if(isSun(N.base) && shad(N) && !shad(L)){ L.silent="the lām is not sounded — it merges into the next letter"; N.assimilate=true; art="sun"; L._artLam=true; }
+    else { art="moon"; L._artLam=true; }
   }
-  return {clusters:cl, translit:full};
+  // 2) Silent spelling-alif after a plural wāw: ...ـوا (ألف فارقة) — e.g. قالوا، آمنوا
+  for(let i=1;i<cl.length;i++){
+    if(cl[i].base==="ا" && bare(cl[i]) && cl[i-1].base==="و" && i===cl.length-1)
+      cl[i].silent="a spelling alif only — it is not sounded";
+  }
+  // 3) Long vowels (madd): bare ا/ى after fatḥa, و after ḍamma, ي after kasra → one long sound
+  for(let i=1;i<cl.length;i++){
+    const c=cl[i], p=cl[i-1]; if(c.silent) continue; const pv=vowelOf(p);
+    if((c.base==="ا"||c.base==="ى") && (bare(c)||hasSukun(c)) && pv==="a") c.long="ā";
+    else if(c.base==="و" && (bare(c)||hasSukun(c)) && pv==="u") c.long="ū";
+    else if(c.base==="ي" && (bare(c)||hasSukun(c)) && pv==="i") c.long="ī";
+  }
+  let full="";
+  cl.forEach((c,i)=>{
+    const info=AR_LETTERS[c.base]||[c.base,""]; c.name=info[0]; const cons=info[1];
+    if(c.silent){ c.translit="("+(cons||"·")+")"; return; }
+    if(c.wasl && art){ c.translit="a"; full+="a"; return; }
+    if(c.long){ full=full.replace(/[aui]$/,"")+c.long; c.translit=c.long; c.islong=true; return; }
+    const shadda=shad(c) || c.assimilate;
+    let vowel=""; for(const m of c.marks){ if(m==="ٰ")vowel="ā"; else if(AR_VOWEL[m]!==undefined && m!=="ّ")vowel=AR_VOWEL[m]; }
+    if(art==="sun" && c.assimilate){ c.translit=cons+"-"+cons+vowel; full+=cons+"-"+cons+vowel; return; }
+    const t=shadda?cons+cons:cons; c.translit=(t+vowel)||"·"; full+=t+vowel;
+    if(art==="moon" && c._artLam && !shadda){ full+="-"; }
+  });
+  full=full.replace(/aā/g,"ā").replace(/uū/g,"ū").replace(/iī/g,"ī")
+           .replace(/ā{2,}/g,"ā").replace(/ū{2,}/g,"ū").replace(/ī{2,}/g,"ī");
+  return {clusters:cl, translit:full, art};
 }
+// Whole-āyah pronunciation line, built from the Arabic so it stays consistent with the letter view.
+function tajweedLine(ar){ return String(ar||"").trim().split(/\s+/).map(w=>analyzeWord(w).translit).filter(Boolean).join(" "); }
 function openLetters(word){
   const pop=$("letterPop"); if(!pop)return; const a=analyzeWord(word); if(!a.clusters.length)return;
   $("lpWord").textContent=word; $("lpTranslit").textContent=a.translit;
+  let anySilent=false, anyMerge=false;
   $("lpLetters").innerHTML=a.clusters.map(c=>{ const marks=c.marks.filter(m=>m!=="ـ").join("");
-    return `<div class="lp-let"><div class="lp-glyph" lang="ar" dir="rtl">${esc(c.base+marks)}</div><div class="lp-name">${esc(c.name)}</div><div class="lp-tr">${esc(c.translit)}</div></div>`; }).join("");
+    let cls="lp-let", tag="";
+    if(c.silent){ cls+=" lp-silent"; tag=`<div class="lp-tag">silent</div>`; anySilent=true; }
+    else if(c.assimilate){ cls+=" lp-merge"; tag=`<div class="lp-tag">merged · doubled</div>`; anyMerge=true; }
+    else if(c.wasl){ cls+=" lp-wasl"; tag=`<div class="lp-tag">start only</div>`; }
+    else if(c.islong){ tag=`<div class="lp-tag">long</div>`; }
+    return `<div class="${cls}"><div class="lp-glyph" lang="ar" dir="rtl">${esc(c.base+marks)}</div><div class="lp-name">${esc(c.name)}</div><div class="lp-tr">${esc(c.translit)}</div>${tag}</div>`; }).join("");
+  const note=$("lpNote"); if(note){ const bits=[]; if(anySilent)bits.push("Grey letters are <b>not sounded</b>"); if(anyMerge)bits.push("the sun-letter lām <b>merges</b> into the next letter and doubles it");
+    note.innerHTML = bits.length ? "💡 "+bits.join(" · ")+". This is how it's read in tajwīd — listen to a qāriʾ to perfect it." : "Read left to right. Listen to a qāriʾ to perfect the sounds."; }
   const say=$("lpSay"); if(say){ const ok=("speechSynthesis" in window); say.hidden=!ok; say.onclick=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang="ar-SA"; u.rate=0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }; }
   pop.hidden=false; try{document.body.style.overflow="hidden";}catch(e){}
 }
@@ -2803,6 +2913,47 @@ async function shareApp(){
   try{ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener"); }catch(e){}
   try{ if(navigator.clipboard&&url) navigator.clipboard.writeText(text).then(()=>toast("Link copied")).catch(()=>{}); }catch(e){}
   if(!url) toast("Add your website address in Settings to share the link");
+}
+
+/* ---- Feedback & comments — one shared board for all users (free Firebase Firestore) ---- */
+function cmtCfg(){ return { pid:(store.get("fb_pid","")||"").trim(), key:(store.get("fb_key","")||"").trim(), owner:(store.get("fb_owner","")||"") }; }
+function cmtConfigured(){ const c=cmtCfg(); return !!(c.pid&&c.key); }
+let cmtOwnerOn=false;
+function cmtBase(){ const c=cmtCfg(); return `https://firestore.googleapis.com/v1/projects/${c.pid}/databases/(default)/documents/comments`; }
+async function cmtList(){ const c=cmtCfg(); const r=await fetch(`${cmtBase()}?key=${encodeURIComponent(c.key)}&pageSize=300`); if(!r.ok)throw new Error("list"); const j=await r.json();
+  return (j.documents||[]).map(d=>({ id:d.name.split("/").pop(), name:(d.fields&&d.fields.name&&d.fields.name.stringValue)||"Anonymous", text:(d.fields&&d.fields.text&&d.fields.text.stringValue)||"", ts:+((d.fields&&d.fields.ts&&d.fields.ts.integerValue)||0) })).sort((a,b)=>b.ts-a.ts); }
+async function cmtPost(name,text){ const c=cmtCfg(); const body={fields:{name:{stringValue:(name||"Anonymous").slice(0,40)},text:{stringValue:text.slice(0,1000)},ts:{integerValue:String(Date.now())}}};
+  const r=await fetch(`${cmtBase()}?key=${encodeURIComponent(c.key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); if(!r.ok)throw new Error("post"); }
+async function cmtDelete(id){ const c=cmtCfg(); const r=await fetch(`${cmtBase()}/${id}?key=${encodeURIComponent(c.key)}`,{method:"DELETE"}); if(!r.ok)throw new Error("del"); }
+function cmtTime(ts){ try{ return new Date(ts).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+function openComments(){ const m=$("commentsModal"); if(!m)return; m.hidden=false; try{document.body.style.overflow="hidden";}catch(e){} renderComments(); }
+function closeComments(){ const m=$("commentsModal"); if(m)m.hidden=true; try{document.body.style.overflow="";}catch(e){} }
+async function renderComments(){
+  const body=$("cmtBody"), ps=document.querySelector(".cmt-post"); if(!body)return;
+  if(!cmtConfigured()){ if(ps)ps.style.display="none"; body.innerHTML=`<div class="cmt-setup">💬 The comment board isn't set up yet.<br>The owner enables it once in <b>Settings → “Set up the comment board”</b> (a free Firebase database). Until then, messages can't be shared between users.</div>`; return; }
+  if(ps)ps.style.display="";
+  body.innerHTML=`<div class="cmt-empty">Loading comments…</div>`;
+  try{ const items=await cmtList();
+    if(!items.length){ body.innerHTML=`<div class="cmt-empty">No comments yet — be the first to share 🌱</div>`; return; }
+    body.innerHTML=items.map(c=>`<div class="cmt-item"><div class="cmt-head"><span class="cmt-name">${esc(c.name)}</span><span class="cmt-time">${cmtTime(c.ts)}</span>${cmtOwnerOn?`<button class="cmt-del" data-del="${esc(c.id)}" title="Delete">🗑</button>`:""}</div><div class="cmt-msg">${esc(c.text)}</div></div>`).join("");
+    body.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(!cmtOwnerOn)return; try{ await cmtDelete(b.dataset.del); toast("Comment deleted"); renderComments(); }catch(e){ toast("Couldn't delete — check connection"); } });
+  }catch(e){ body.innerHTML=`<div class="cmt-empty">Couldn't load comments — check your connection, or the owner may need to finish setup.</div>`; }
+}
+async function submitComment(){
+  if(!cmtConfigured()){ toast("Comments aren't set up yet"); return; }
+  const t=$("cmtText").value.trim(); if(!t){ toast("Write a message first"); return; }
+  if(Date.now()-store.get("cmt_last",0)<12000){ toast("Please wait a moment before posting again"); return; }
+  const btn=$("cmtSend"); btn.disabled=true; btn.textContent="Posting…";
+  try{ await cmtPost($("cmtName").value.trim(), t); store.set("cmt_last",Date.now()); $("cmtText").value=""; toast("Posted — jazākAllāhu khayran 🤍"); renderComments(); }
+  catch(e){ toast("Couldn't post — check your connection"); }
+  btn.disabled=false; btn.textContent="Post";
+}
+function toggleCmtOwner(){
+  if(cmtOwnerOn){ cmtOwnerOn=false; $("cmtUnlock").classList.remove("on"); renderComments(); return; }
+  const c=cmtCfg(); if(!c.owner){ toast("Set an owner passcode in Settings first"); return; }
+  const p=prompt("Enter the owner passcode to moderate:"); if(p==null)return;
+  if(p===c.owner){ cmtOwnerOn=true; $("cmtUnlock").classList.add("on"); toast("Moderator mode on"); renderComments(); }
+  else toast("Wrong passcode");
 }
 const VIEWS={recite:"navRecite",prayer:"navPrayer",qibla:"navQibla",azkar:"navAzkar",tasbih:"navTasbih",duas:"navDuas",learn:"navLearn"};
 function show(v){
@@ -2823,6 +2974,13 @@ $("findBtn").addEventListener("click",openSearch);
 $("planBtn").addEventListener("click",openPlan);
 $("planClose").addEventListener("click",closePlan);
 $("prClose").addEventListener("click",closePlanReader);
+$("cmtBtn").addEventListener("click",openComments);
+$("cmtBtn2").addEventListener("click",openComments);
+$("cmtClose").addEventListener("click",closeComments);
+$("cmtSend").addEventListener("click",submitComment);
+$("cmtUnlock").addEventListener("click",toggleCmtOwner);
+$("fbSave").addEventListener("click",()=>{ store.set("fb_pid",$("fbPid").value.trim()); store.set("fb_key",$("fbKey").value.trim()); store.set("fb_owner",$("fbOwner").value); toast("Comment settings saved"); });
+(function(){ const a=$("fbPid"),b=$("fbKey"),c=$("fbOwner"); if(a)a.value=store.get("fb_pid",""); if(b)b.value=store.get("fb_key",""); if(c)c.value=store.get("fb_owner",""); })();
 $("shareBtn").addEventListener("click",shareApp);
 $("shareBtn2").addEventListener("click",shareApp);
 (function(){ const sui=$("shareUrlInput"); if(!sui)return; sui.value=(store.get("share_url","")||"")||shareUrl(); sui.addEventListener("change",e=>{ store.set("share_url",(e.target.value||"").trim()); toast("Share link saved"); }); })();
