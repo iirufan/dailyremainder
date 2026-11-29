@@ -705,6 +705,11 @@ body.rec-view #treeSide{display:block}
       <button class="btn-ghost" id="verseRead" style="justify-self:start;margin-top:6px">Mark as read</button>
     </div>
 
+    <div class="recite sunnah-card" id="sunnahCard" hidden>
+      <div class="lbl" id="sunnahLbl">📖 Read after prayer</div>
+      <div id="sunnahBody"></div>
+    </div>
+
     <div class="recite" id="reciteCard">
       <div class="lbl">Complete the Qur'ān — today's reading</div>
       <div class="rec-sub" id="recSet"></div>
@@ -872,7 +877,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 64</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 66</p>
     </details>
   </section>
 
@@ -894,11 +899,6 @@ body.rec-view #treeSide{display:block}
     <details class="afterp" id="afterPrayerCard">
       <summary>🕌 Recite after every fard prayer</summary>
       <div id="afterPrayerBody"></div>
-    </details>
-    <details class="afterp" id="sunnahCard" open>
-      <summary>📖 Sunnah readings after prayer</summary>
-      <p class="note" style="margin:4px 0 8px">Tap <b>Read</b> to open the sūrah and mark it as you go. Resets each day.</p>
-      <div id="sunnahBody"></div>
     </details>
   </section>
 
@@ -1582,7 +1582,7 @@ function renderAzkar(){
   if(all && !azkarDone[flag]){ azkarDone[flag]=true; store.set("azkarDone",azkarDone);
     if(document.getElementById("view-azkar").classList.contains("active")) celebrate(`${label[0].toUpperCase()+label.slice(1)} adhkār complete`, true); }
   if(!all && azkarDone[flag]){ azkarDone[flag]=false; store.set("azkarDone",azkarDone); }
-  renderMascot(); renderAfterPrayer(); renderSunnah();
+  renderMascot(); renderAfterPrayer();
 }
 function azkarById(id){ return AZKAR.find(z=>z.id===id); }
 // The special sūrahs & dhikr the Prophet ﷺ taught to recite after every obligatory prayer.
@@ -2765,18 +2765,34 @@ function renderPrBody(){
 function closePlanReader(){ const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="hidden";}catch(e){} }
 /* ---- Sunnah readings after specific prayers (Yā-Sīn, al-Wāqiʿah, al-Mulk, Baqarah 2:285–286) ---- */
 const DAILY_SUNNAH=[
-  {id:"yasin",prayer:"Fajr",surah:36,name:"Sūrat Yā-Sīn",from:1,to:83},
-  {id:"waqiah",prayer:"Maghrib",surah:56,name:"Sūrat al-Wāqiʿah",from:1,to:96},
-  {id:"mulk",prayer:"ʿIshāʾ",surah:67,name:"Sūrat al-Mulk",from:1,to:30},
-  {id:"baqlast",prayer:"ʿIshāʾ",surah:2,name:"Last 2 āyāt of al-Baqarah",from:285,to:286},
+  {id:"yasin",pk:"fajr",prayer:"Fajr",surah:36,name:"Sūrat Yā-Sīn",from:1,to:83},
+  {id:"waqiah",pk:"maghrib",prayer:"Maghrib",surah:56,name:"Sūrat al-Wāqiʿah",from:1,to:96},
+  {id:"mulk",pk:"isha",prayer:"ʿIshāʾ",surah:67,name:"Sūrat al-Mulk",from:1,to:30},
+  {id:"baqlast",pk:"isha",prayer:"ʿIshāʾ",surah:2,name:"Last 2 āyāt of al-Baqarah",from:285,to:286},
 ];
+// Which prayer window are we in now? (before Fajr counts as the previous night's ʿIshāʾ)
+function currentPrayerKey(){
+  const t=todayTimes||{}, now=Date.now(); let cur=null;
+  for(const k of ["fajr","dhuhr","asr","maghrib","isha"]){ const d=t[k]; if(d&&now>=d.getTime())cur=k; }
+  return cur||"isha";
+}
+const PRAYER_EN={fajr:"Fajr",dhuhr:"Dhuhr",asr:"ʿAsr",maghrib:"Maghrib",isha:"ʿIshāʾ"};
 function sunnahDone(id){ const m=store.get("sunnah_done_"+dayKeyNow(),{})||{}; return !!m[id]; }
 function markSunnahDone(id,val){ const k="sunnah_done_"+dayKeyNow(); const m=store.get(k,{})||{}; m[id]=val; store.set(k,m); renderSunnah(); renderMascot(); if(val)toast("Recitation complete ✓"); }
+let _sunnahSig="";
 function renderSunnah(){
-  const box=$("sunnahBody"); if(!box)return;
-  box.innerHTML=DAILY_SUNNAH.map(s=>{ const done=sunnahDone(s.id), n=s.to-s.from+1;
+  const box=$("sunnahBody"), card=$("sunnahCard"); if(!box)return;
+  const pk=currentPrayerKey();
+  // Only the reading(s) for the prayer we're currently in, and only if not yet read.
+  const pending=DAILY_SUNNAH.filter(s=>s.pk===pk && !sunnahDone(s.id));
+  const sig=pk+"|"+pending.map(s=>s.id).join(",");
+  if(sig===_sunnahSig && box.dataset.built) return;   // nothing changed — don't rebuild (keeps taps responsive)
+  _sunnahSig=sig; box.dataset.built="1";
+  if(card) card.hidden = pending.length===0;
+  const lbl=$("sunnahLbl"); if(lbl) lbl.textContent=`📖 Read after ${PRAYER_EN[pk]||pk}`;
+  box.innerHTML=pending.map(s=>{ const n=s.to-s.from+1;
     const sub=s.from===s.to?`āyah ${s.surah}:${s.from}`:`${s.surah}:${s.from}–${s.to} · ${n} āyāt`;
-    return `<div class="sunnah-item${done?' done':''}"><div class="sunnah-meta"><span class="sunnah-when">After ${esc(s.prayer)}</span><span class="sunnah-nm">${esc(s.name)}</span><span class="sunnah-sub">${sub}</span></div><button class="sunnah-read" data-sid="${s.id}">${done?"✓ Read today":"📖 Read"}</button></div>`;
+    return `<div class="sunnah-item"><div class="sunnah-meta"><span class="sunnah-nm">${esc(s.name)}</span><span class="sunnah-sub">${sub}</span></div><button class="sunnah-read" data-sid="${s.id}">📖 Read</button></div>`;
   }).join("");
   box.querySelectorAll(".sunnah-read").forEach(b=>b.onclick=()=>{ const s=DAILY_SUNNAH.find(x=>x.id===b.dataset.sid); if(s)openSunnahReader(surahFirstGlobal(s.surah)+s.from-1,surahFirstGlobal(s.surah)+s.to-1,s.id,s.name); });
 }
@@ -3182,7 +3198,7 @@ function show(v){
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
   for(const [name,btn] of Object.entries(VIEWS)) $(btn).setAttribute("aria-current",String(name===v));
   try{ document.body.classList.toggle("rec-view",v==="recite"); }catch(_){}
-  if(v==="recite"){ renderRecite(); renderRamadan(); renderSpecial(); requestAnimationFrame(()=>renderTree()); } if(v==="azkar")renderAzkar(); if(v==="tasbih"){ renderTasbih(); renderDua(); } if(v==="qibla")renderQibla(); if(v==="duas")renderDuas();
+  if(v==="recite"){ renderRecite(); renderRamadan(); renderSpecial(); renderSunnah(); requestAnimationFrame(()=>renderTree()); } if(v==="azkar")renderAzkar(); if(v==="tasbih"){ renderTasbih(); renderDua(); } if(v==="qibla")renderQibla(); if(v==="duas")renderDuas();
   if(location.hash.slice(1)!==v){ try{history.replaceState(null,"","#"+v)}catch(_){ location.hash=v; } }
 }
 $("navRecite").onclick=()=>show("recite"); $("navPrayer").onclick=()=>show("prayer"); $("navQibla").onclick=()=>show("qibla"); $("navAzkar").onclick=()=>show("azkar"); $("navTasbih").onclick=()=>show("tasbih"); $("navDuas").onclick=()=>show("duas"); $("navLearn").onclick=()=>show("learn");
@@ -3244,10 +3260,10 @@ renderDua();
 renderFab();
 renderMascot();
 show(location.hash.slice(1)||"recite");
-updateKahfRemind(); writeReadRemind(); writePostPrayer();
+updateKahfRemind(); writeReadRemind(); writePostPrayer(); renderSunnah();
 refreshWeather(false);
 setInterval(()=>refreshWeather(false), 20*60*1000);
-setInterval(()=>{ const [,,d]=ymdIn(P.tz,new Date()); if(d!==build.day){ build.day=d; build(); renderVerse(); renderMascot(); renderRamadan(); renderSpecial(); updateKahfRemind(); if(document.getElementById("view-azkar").classList.contains("active"))renderAzkar(); } applyTheme(); if(new Date().getSeconds()%20===0) renderSky(); kahfRemindTick(); readRemindTick(); postPrayerTick(); tick(false); },1000);
+setInterval(()=>{ const [,,d]=ymdIn(P.tz,new Date()); if(d!==build.day){ build.day=d; build(); renderVerse(); renderMascot(); renderRamadan(); renderSpecial(); renderSunnah(); updateKahfRemind(); if(document.getElementById("view-azkar").classList.contains("active"))renderAzkar(); } applyTheme(); if(new Date().getSeconds()%20===0) renderSky(); kahfRemindTick(); readRemindTick(); postPrayerTick(); renderSunnah(); tick(false); },1000);
 build.day=ymdIn(P.tz,new Date())[2];
 })();
 </script>
