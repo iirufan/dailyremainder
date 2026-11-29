@@ -448,6 +448,21 @@ body.rec-view #treeSide{display:block}
 .pr-bism{font-family:var(--f-ar);font-size:24px;text-align:center;direction:rtl;color:var(--ink);padding:10px 0 8px;border-bottom:1px dashed var(--line);margin:6px 0 10px}
 .pr-tr{font-size:13px;color:var(--brass);font-style:italic;line-height:1.55;direction:ltr}
 .pr-trnote{font-size:11.5px;color:var(--muted);line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px}
+/* Tajwīd colour rules (same hues light & dark; brightened in dark for contrast) */
+.tj-ghunnah{color:#0d9488} .tj-ikhfa{color:#2563c9} .tj-idgham{color:#16a34a}
+.tj-iqlab{color:#8a5cd1} .tj-qalqalah{color:#d64545} .tj-madd{color:#c76f1e}
+:root[data-theme="dark"] .tj-ghunnah,:root:not([data-theme="light"]) .tj-ghunnah{color:#5eead4}
+:root[data-theme="dark"] .tj-ikhfa,:root:not([data-theme="light"]) .tj-ikhfa{color:#8ab4ff}
+:root[data-theme="dark"] .tj-idgham,:root:not([data-theme="light"]) .tj-idgham{color:#6ee7a0}
+:root[data-theme="dark"] .tj-iqlab,:root:not([data-theme="light"]) .tj-iqlab{color:#c4a7ff}
+:root[data-theme="dark"] .tj-qalqalah,:root:not([data-theme="light"]) .tj-qalqalah{color:#ff9a9a}
+:root[data-theme="dark"] .tj-madd,:root:not([data-theme="light"]) .tj-madd{color:#f0b06a}
+.taj-legend{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:11px}
+.taj-legend>b{font-size:11.5px;color:var(--ink);width:100%}
+.taj-legend .tjl{font-weight:700} .taj-legend .tjl::before{content:"●　";letter-spacing:-2px}
+.taj-legend>em{width:100%;color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
+.rec-tajtog{display:block;width:100%;margin:8px 0 2px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.rec-tajtog.on{background:var(--band);color:var(--band-ink);border-color:transparent}
 .cmt-cfg{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
 .cmt-cfg>summary{padding:11px 0;cursor:pointer;font-size:13px;color:var(--muted);list-style:none}
 .cmt-cfg>summary::-webkit-details-marker{display:none}
@@ -693,6 +708,8 @@ body.rec-view #treeSide{display:block}
         <button data-style="plain">Āyah only</button>
         <button data-style="book">Book</button>
       </div>
+      <button class="rec-tajtog" id="recTajTog" type="button" aria-pressed="false">🎨 Tajwīd colours</button>
+      <div id="recTajLegend"></div>
       <div class="rec-list" id="recList"></div>
       <div class="rec-actions">
         <button class="btn-brass" id="recMark">✓ Mark as read</button>
@@ -846,7 +863,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 61</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 62</p>
     </details>
   </section>
 
@@ -2171,6 +2188,7 @@ let recPartial=store.get("rec_partial",null); // {start, read:[...]} — per-āy
 let recTrans=store.get("rec_trans",true); // show translation in recitation
 let recStyle=store.get("rec_style","cards"); // "cards" (separate āyāt) or "book" (continuous)
 let recTranslit=store.get("rec_translit",false); // show Latin pronunciation line
+let tajColor=store.get("rec_tajweed",false); // colour-code tajwīd rules on the Arabic
 // Progress counts EVERY āyah marked read (including partial ones in the current batch).
 function updateRecProg(){
   const done=Math.min(QURAN_TOTAL, recPos + (recPos<QURAN_TOTAL ? batchRead.size : 0));
@@ -2631,13 +2649,14 @@ async function openPlanReader(ps,pe,i,portions,label){
 function prControls(){
   return `<div class="pr-ctrl">`+
     `<div class="rec-style pr-style"><button data-ps="cards" class="${recStyle!=='book'?'on':''}">Āyāt</button><button data-ps="book" class="${recStyle==='book'?'on':''}">Book</button></div>`+
-    `<div class="pr-tog"><button data-pt="trans" class="${recTrans?'on':''}">Meaning</button><button data-pt="translit" class="${recTranslit?'on':''}">Pronunciation</button></div>`+
+    `<div class="pr-tog"><button data-pt="trans" class="${recTrans?'on':''}">Meaning</button><button data-pt="translit" class="${recTranslit?'on':''}">Pronunciation</button><button data-pt="taj" class="${tajColor?'on':''}">🎨 Tajwīd</button></div>`+
   `</div>`;
 }
 function renderPrBody(){
   const body=$("prBody"); if(!body)return;
   const upto=prUpto(), total=_prItems.length, pct=total?Math.round(upto/total*100):0;
   let html=prControls()+`<div class="kahf-prog"><div class="kahf-prog-bar"><i style="width:${pct}%"></i></div><span class="kahf-prog-t">${upto} / ${total} read</span></div>`;
+  if(tajColor) html+=tajLegendHtml();
   if(recTranslit&&recStyle!=="book") html+=`<div class="pr-trnote">Pronunciation follows tajwīd: silent letters are dropped and the sun-letter lām merges (e.g. <b>ash-shams</b>, <b>ar-raḥmān</b>). Tap a word to see each letter. Listen to a qāriʾ to perfect it.</div>`;
   let lastS=null;
   if(recStyle==="book"){
@@ -2660,7 +2679,7 @@ function renderPrBody(){
   html+=`<button class="plan-start" id="prDone" style="width:100%;margin-top:8px">✓ I've read this portion</button>`;
   body.innerHTML=html;
   body.querySelectorAll(".pr-style button").forEach(b=>b.onclick=()=>{ recStyle=b.dataset.ps; store.set("rec_style",recStyle); updateStyleSeg(); renderPrBody(); });
-  body.querySelectorAll(".pr-tog button").forEach(b=>b.onclick=()=>{ const t=b.dataset.pt; if(t==="trans"){ recTrans=!recTrans; store.set("rec_trans",recTrans); const cb=$("recTransOn"); if(cb)cb.checked=recTrans; } else { recTranslit=!recTranslit; store.set("rec_translit",recTranslit); } renderPrBody(); });
+  body.querySelectorAll(".pr-tog button").forEach(b=>b.onclick=()=>{ const t=b.dataset.pt; if(t==="trans"){ recTrans=!recTrans; store.set("rec_trans",recTrans); const cb=$("recTransOn"); if(cb)cb.checked=recTrans; } else if(t==="taj"){ tajColor=!tajColor; store.set("rec_tajweed",tajColor); if(typeof updateTajUI==="function")updateTajUI(); } else { recTranslit=!recTranslit; store.set("rec_translit",recTranslit); } renderPrBody(); });
   body.querySelectorAll(".kahf-read").forEach(btn=>btn.onclick=()=>{ const k=+btn.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   body.querySelectorAll(".rb-num").forEach(nel=>nel.onclick=ev=>{ ev.stopPropagation(); const k=+nel.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   const done=$("prDone"); if(done)done.onclick=()=>{ setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
@@ -2817,7 +2836,69 @@ async function runSearch(){
   srchBusy=false;
 }
 /* ---- Letter-by-letter helper: long-press any Arabic word to break it into letters ---- */
-function qwrap(t){ return String(t).split(/(\s+)/).map(tok=>/\S/.test(tok)?`<span class="qw">${esc(tok)}</span>`:esc(tok)).join(""); }
+function qwrapPlain(t){ return String(t).split(/(\s+)/).map(tok=>/\S/.test(tok)?`<span class="qw">${esc(tok)}</span>`:esc(tok)).join(""); }
+/* ---- Tajwīd colour-coding: mark common recitation rules on the Arabic itself ---- */
+const TJ_SUKUN="ْۡ", TJ_SHAD="ّ", TJ_TANWIN="ًٌٍ", TJ_DAGGER="ٰ", TJ_IQLAB="ۢ";
+const TJ_QALQ="قطبجد", TJ_THROAT="ءأإؤئاهعحغخ", TJ_YANMU="ينمو", TJ_LR="لر", TJ_IKHFA="تثجدذزسشصضطظفقك", TJ_MADDL="اىوي";
+function tjClusters(ar){
+  const cl=[]; let wi=0, started=false;
+  for(const ch of String(ar)){
+    if(ch===" "||ch==="\n"||ch==="\t"){ if(started){wi++;started=false;} continue; }
+    if(isArMark(ch)){ if(cl.length&&cl[cl.length-1].wi===wi){ cl[cl.length-1].marks.push(ch); cl[cl.length-1].raw+=ch; } continue; }
+    if(ch==="ـ"){ if(cl.length)cl[cl.length-1].raw+=ch; continue; }
+    if(!/[ء-يٱ-ۓٰ]/.test(ch)){ if(cl.length)cl[cl.length-1].raw+=ch; continue; }
+    cl.push({base:ch,marks:[],wi,raw:ch}); started=true;
+  }
+  return cl;
+}
+function tajweedRules(ar){
+  const cl=tjClusters(ar);
+  const hasM=(c,s)=>c.marks.some(m=>s.indexOf(m)>=0);
+  const sukun=c=>hasM(c,TJ_SUKUN)||c.marks.length===0, shad=c=>c.marks.indexOf(TJ_SHAD)>=0, tanw=c=>hasM(c,TJ_TANWIN);
+  const vwl=c=>{ for(const m of c.marks){ if(m==="َ")return"a"; if(m==="ُ")return"u"; if(m==="ِ")return"i"; if(m===TJ_DAGGER)return"A"; } return null; };
+  const nextSounded=i=>{ let j=i+1; if(j<cl.length&&(cl[j].base==="ٱ"||(cl[j].base==="ا"&&cl[j].marks.length===0&&cl[j].wi!==cl[i].wi)))j++; return j<cl.length?j:-1; };
+  cl.forEach((c,i)=>{
+    const b=c.base;
+    if((b==="ن"||b==="م")&&shad(c)) c.rule="ghunnah";
+    if(TJ_QALQ.indexOf(b)>=0&&hasM(c,TJ_SUKUN)) c.rule="qalqalah";
+    const nunSakin=b==="ن"&&(sukun(c)||hasM(c,TJ_IQLAB))&&!shad(c)&&!tanw(c), isTanw=tanw(c);
+    if(nunSakin||isTanw){
+      const j=nextSounded(i), nb=j>=0?cl[j].base:null;
+      if(nb){
+        if(TJ_THROAT.indexOf(nb)>=0){ /* iẓhār — read clearly, left black */ }
+        else if(nb==="ب"){ c.rule="iqlab"; }
+        else if(TJ_YANMU.indexOf(nb)>=0){ c.rule="idgham"; if(cl[j])cl[j].rule=cl[j].rule||"idgham"; }
+        else if(TJ_LR.indexOf(nb)>=0){ c.rule="idgham"; if(cl[j])cl[j].rule=cl[j].rule||"idgham"; }
+        else if(TJ_IKHFA.indexOf(nb)>=0){ c.rule="ikhfa"; }
+      }
+    }
+    if(b==="م"&&sukun(c)&&!shad(c)&&!tanw(c)){
+      const j=nextSounded(i), nb=j>=0?cl[j].base:null;
+      if(nb==="ب") c.rule="ikhfa"; else if(nb==="م") c.rule=c.rule||"idgham";
+    }
+    if(TJ_MADDL.indexOf(b)>=0||b==="آ"){
+      const p=cl[i-1], pv=p?vwl(p):null;
+      const isMadd=b==="آ"||hasM(c,TJ_DAGGER)||(b==="ا"&&(pv==="a"||pv==="A"))||(b==="ى"&&(pv==="a"||pv==="A"))||(b==="و"&&pv==="u"&&sukun(c))||(b==="ي"&&pv==="i"&&sukun(c));
+      if(isMadd){ const nx=i+1<cl.length?cl[i+1]:null;
+        if(nx&&"ءأإؤئآ".indexOf(nx.base)>=0) c.rule=c.rule||"madd";
+        else if(nx&&(shad(nx)||hasM(nx,TJ_SUKUN))) c.rule=c.rule||"madd"; }
+    }
+  });
+  return cl;
+}
+function tajweedColorHtml(ar){
+  const cl=tajweedRules(ar); let out="", curWi=null, buf="";
+  const flush=()=>{ if(buf){ out+=`<span class="qw">${buf}</span>`; buf=""; } };
+  cl.forEach(c=>{ if(c.wi!==curWi){ flush(); if(curWi!==null)out+=" "; curWi=c.wi; }
+    buf += c.rule ? `<span class="tj tj-${c.rule}">${esc(c.raw)}</span>` : esc(c.raw); });
+  flush(); return out;
+}
+function tajLegendHtml(){ return `<div class="taj-legend"><b>Tajwīd colours</b>`+
+  `<span class="tjl tj-ghunnah">Ghunnah · nasal</span><span class="tjl tj-ikhfa">Ikhfāʾ · hide</span>`+
+  `<span class="tjl tj-idgham">Idghām · merge</span><span class="tjl tj-iqlab">Iqlāb · ن→m</span>`+
+  `<span class="tjl tj-qalqalah">Qalqalah · echo</span><span class="tjl tj-madd">Madd · prolong</span>`+
+  `<em>A learning aid — follow a qualified teacher to perfect it.</em></div>`; }
+function qwrap(t){ return tajColor ? tajweedColorHtml(t) : qwrapPlain(t); }
 const AR_MARKS="ًٌٍَُِّْٰٕٖۣ۪ۭٓٔٗ٘ۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬";
 function isArMark(ch){ return AR_MARKS.indexOf(ch)>=0; }
 const AR_VOWEL={ "َ":"a","ُ":"u","ِ":"i","ً":"an","ٌ":"un","ٍ":"in","ْ":"" };
@@ -3007,6 +3088,9 @@ $("srchBody").addEventListener("click",e=>{ const go=e.target.closest("[data-g]"
 $("recTransOn").checked=recTrans;
 $("recTransOn").addEventListener("change",e=>{ recTrans=e.target.checked; store.set("rec_trans",recTrans); if(recStyle==="book"){recStyle="cards";store.set("rec_style","cards");} updateStyleSeg(); if(batchItems.length)paintBatch(); toast(recTrans?"Translation shown":"Translation hidden"); });
 $("recStyleSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setRecStyle(b.dataset.style)));
+function updateTajUI(){ const btn=$("recTajTog"); if(btn){ btn.classList.toggle("on",tajColor); btn.setAttribute("aria-pressed",tajColor?"true":"false"); } const lg=$("recTajLegend"); if(lg) lg.innerHTML = tajColor ? tajLegendHtml() : ""; }
+if($("recTajTog")) $("recTajTog").addEventListener("click",()=>{ tajColor=!tajColor; store.set("rec_tajweed",tajColor); updateTajUI(); if(batchItems.length)paintBatch(); const pr=$("planReaderModal"); if(pr&&!pr.hidden)renderPrBody(); toast(tajColor?"Tajwīd colours on 🎨":"Tajwīd colours off"); });
+updateTajUI();
 updateStyleSeg();
 $("readRemindOn").checked=readRemindOn;
 $("readRemindTime").value=readRemindTime;
