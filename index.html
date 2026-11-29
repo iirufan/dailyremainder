@@ -706,7 +706,7 @@ body.rec-view #treeSide{display:block}
     </div>
 
     <div class="recite sunnah-card" id="sunnahCard" hidden>
-      <div class="lbl" id="sunnahLbl">📖 Read after prayer</div>
+      <div class="lbl" id="sunnahLbl">🕌 Read after prayer</div>
       <div id="sunnahBody"></div>
     </div>
 
@@ -877,7 +877,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 66</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 67</p>
     </details>
   </section>
 
@@ -2789,7 +2789,7 @@ function renderSunnah(){
   if(sig===_sunnahSig && box.dataset.built) return;   // nothing changed — don't rebuild (keeps taps responsive)
   _sunnahSig=sig; box.dataset.built="1";
   if(card) card.hidden = pending.length===0;
-  const lbl=$("sunnahLbl"); if(lbl) lbl.textContent=`📖 Read after ${PRAYER_EN[pk]||pk}`;
+  const lbl=$("sunnahLbl"); if(lbl) lbl.textContent=`🕌 Read after ${PRAYER_EN[pk]||pk}`;
   box.innerHTML=pending.map(s=>{ const n=s.to-s.from+1;
     const sub=s.from===s.to?`āyah ${s.surah}:${s.from}`:`${s.surah}:${s.from}–${s.to} · ${n} āyāt`;
     return `<div class="sunnah-item"><div class="sunnah-meta"><span class="sunnah-nm">${esc(s.name)}</span><span class="sunnah-sub">${sub}</span></div><button class="sunnah-read" data-sid="${s.id}">📖 Read</button></div>`;
@@ -3055,16 +3055,20 @@ function analyzeWord(w){
     if(cl[i].base==="ا" && bare(cl[i]) && cl[i-1].base==="و" && i===cl.length-1)
       cl[i].silent="a spelling alif only — it is not sounded";
   }
-  // 3) Long vowels (madd): bare ا/ى after fatḥa, و after ḍamma, ي after kasra → one long sound
+  // 3) Long vowels (madd): bare ا/ى after fatḥa, و after ḍamma, ي after kasra → one long sound.
+  //    A و/ي carrying a dagger alif (ٰ) is a SILENT seat for a long ā — e.g. حَيَوٰة=ḥayāh, صَلَوٰة=ṣalāh.
   for(let i=1;i<cl.length;i++){
     const c=cl[i], p=cl[i-1]; if(c.silent) continue; const pv=vowelOf(p);
-    if((c.base==="ا"||c.base==="ى") && (bare(c)||hasSukun(c)) && pv==="a") c.long="ā";
+    if((c.base==="و"||c.base==="ي") && c.marks.indexOf("ٰ")>=0) c.long="ā";
+    else if((c.base==="ا"||c.base==="ى") && (bare(c)||hasSukun(c)) && pv==="a") c.long="ā";
     else if(c.base==="و" && (bare(c)||hasSukun(c)) && pv==="u") c.long="ū";
     else if(c.base==="ي" && (bare(c)||hasSukun(c)) && pv==="i") c.long="ī";
   }
   let full="";
   cl.forEach((c,i)=>{
-    const info=AR_LETTERS[c.base]||[c.base,""]; c.name=info[0]; const cons=info[1];
+    const info=AR_LETTERS[c.base]||[c.base,""]; c.name=info[0]; let cons=info[1];
+    // tā' marbūṭa: sounded "t" when it carries a vowel/tanwīn (continuing), "h" at a pause
+    if(c.base==="ة") cons = c.marks.some(m=>"ًٌٍَُِّ".indexOf(m)>=0) ? "t" : "h";
     if(c.silent){ c.translit="("+(cons||"·")+")"; return; }
     if(c.wasl && art){ c.translit="a"; full+="a"; return; }
     if(c.long){ full=full.replace(/[aui]$/,"")+c.long; c.translit=c.long; c.islong=true; return; }
