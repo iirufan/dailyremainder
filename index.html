@@ -457,12 +457,31 @@ body.rec-view #treeSide{display:block}
 :root[data-theme="dark"] .tj-iqlab,:root:not([data-theme="light"]) .tj-iqlab{color:#c4a7ff}
 :root[data-theme="dark"] .tj-qalqalah,:root:not([data-theme="light"]) .tj-qalqalah{color:#ff9a9a}
 :root[data-theme="dark"] .tj-madd,:root:not([data-theme="light"]) .tj-madd{color:#f0b06a}
-.taj-legend{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:11px}
-.taj-legend>b{font-size:11.5px;color:var(--ink);width:100%}
-.taj-legend .tjl{font-weight:700} .taj-legend .tjl::before{content:"●　";letter-spacing:-2px}
-.taj-legend>em{width:100%;color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
+.taj-legend{display:flex;flex-direction:column;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 10px;font-size:11px}
+.taj-legend>b{font-size:11.5px;color:var(--ink)}
+.tjl-row{display:flex;gap:7px;align-items:baseline}
+.tjl{font-weight:700;white-space:nowrap;min-width:66px} .tjl::before{content:"● "}
+.tjl-s{color:var(--muted);font-size:10.5px;line-height:1.45}
+.taj-legend>em{color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
 .rec-tajtog{display:block;width:100%;margin:8px 0 2px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
 .rec-tajtog.on{background:var(--band);color:var(--band-ink);border-color:transparent}
+.afterp{border:1px solid var(--line);border-radius:12px;padding:0 13px;background:var(--surface);margin-top:12px}
+.afterp>summary{padding:13px 0;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink);list-style:none}
+.afterp>summary::-webkit-details-marker{display:none}
+.afterp>summary::after{content:"▾";float:right;color:var(--muted)}
+.afterp[open]>summary::after{content:"▴"}
+#afterPrayerBody{padding-bottom:13px}
+.afterp-item{margin-bottom:10px}
+.afterp-item .nm{font-weight:700;font-size:13px;color:var(--brass);margin-bottom:5px;display:block}
+.afterp-when{font-weight:600;font-size:10.5px;color:var(--muted)}
+.sunnah-item{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.sunnah-item.done{border-color:var(--on);background:color-mix(in srgb,var(--on) 9%,var(--bg))}
+.sunnah-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sunnah-when{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--brass)}
+.sunnah-nm{font-size:14px;font-weight:700;color:var(--ink)}
+.sunnah-sub{font-size:11px;color:var(--muted)}
+.sunnah-read{flex:0 0 auto;border:0;border-radius:999px;background:var(--band);color:var(--band-ink);font-weight:700;font-size:12.5px;padding:8px 14px;cursor:pointer;font-family:inherit}
+.sunnah-item.done .sunnah-read{background:transparent;color:var(--on);border:1px solid var(--on)}
 .cmt-cfg{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
 .cmt-cfg>summary{padding:11px 0;cursor:pointer;font-size:13px;color:var(--muted);list-style:none}
 .cmt-cfg>summary::-webkit-details-marker{display:none}
@@ -667,7 +686,6 @@ body.rec-view #treeSide{display:block}
       <div style="display:flex;align-items:center;gap:12px">
         <button class="theme-btn" id="searchBtn" aria-label="Search the Qur'ān" title="Search the Qur'ān">🔍</button>
         <button class="theme-btn" id="shareBtn" aria-label="Share app" title="Share app">📤</button>
-        <button class="theme-btn" id="cmtBtn" aria-label="Feedback and comments" title="Feedback &amp; comments">💬</button>
         <button class="theme-btn" id="themeBtn" aria-label="Change theme" title="Change theme">☀︎</button>
         <div class="dates"><div class="hijri" id="hijri"></div><div id="greg"></div></div>
       </div>
@@ -824,24 +842,15 @@ body.rec-view #treeSide{display:block}
         Remind me at
         <input type="time" id="readRemindTime" style="width:auto;flex:0 0 auto">
       </label>
+      <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
+        <input type="checkbox" id="postPrayerOn" style="width:auto">After each prayer, remind me to recite (Āyat al-Kursī &amp; the 3 Quls)
+      </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:column;align-items:stretch;gap:6px;display:flex;font-size:14px;color:var(--ink)">
         Your app web address (used when sharing)
         <input type="url" id="shareUrlInput" inputmode="url" placeholder="https://your-site.example/…" style="width:100%">
       </label>
       <button class="btn-brass" id="shareBtn2" style="width:100%">📤 Share this app</button>
-
-      <button class="btn-brass" id="cmtBtn2" style="width:100%">💬 Feedback &amp; comments</button>
-      <details class="cmt-cfg">
-        <summary>Set up the comment board (owner, one time)</summary>
-        <div class="cmt-cfg-in">
-          <p class="note">All users share one message board, so it needs a free Firebase database. Create one at <b>console.firebase.google.com</b> → add a Web app → enable <b>Firestore</b> (test mode), then paste below. Full steps are in the README.</p>
-          <label>Firebase Project ID<input type="text" id="fbPid" autocomplete="off" placeholder="my-app-12345"></label>
-          <label>Web API key<input type="text" id="fbKey" autocomplete="off" placeholder="AIza…"></label>
-          <label>Owner passcode (to delete messages)<input type="text" id="fbOwner" autocomplete="off" placeholder="choose a secret"></label>
-          <button class="btn-brass" id="fbSave">Save comment settings</button>
-        </div>
-      </details>
 
       <div class="actions">
         <button id="test">Play test sound</button>
@@ -863,7 +872,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 62</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 64</p>
     </details>
   </section>
 
@@ -882,6 +891,15 @@ body.rec-view #treeSide{display:block}
     <div class="progress-line"><span id="progText">0 of 0 done</span><span class="bar"><i id="progBar"></i></span></div>
     <div class="azkar" id="azkarList"></div>
     <p class="note">Counts reset each day. Tap a card's counter to tally each repetition. Times to read: morning after Fajr until sunrise; evening after ʿAsr until Maghrib.</p>
+    <details class="afterp" id="afterPrayerCard">
+      <summary>🕌 Recite after every fard prayer</summary>
+      <div id="afterPrayerBody"></div>
+    </details>
+    <details class="afterp" id="sunnahCard" open>
+      <summary>📖 Sunnah readings after prayer</summary>
+      <p class="note" style="margin:4px 0 8px">Tap <b>Read</b> to open the sūrah and mark it as you go. Resets each day.</p>
+      <div id="sunnahBody"></div>
+    </details>
   </section>
 
   <!-- ============ TASBIH ============ -->
@@ -1462,7 +1480,7 @@ $("ovClear").onclick=()=>{ const now=new Date(); const [y,mo,d]=ymdIn(P.tz,now);
 // Authentic morning/evening remembrances (Ḥiṣn al-Muslim). {phrase differs morning/evening via {m}/{e}}
 const AZKAR=[
   {id:"kursi",n:1,ref:"Qur'ān 2:255",ar:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ، لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ، وَلَا يَؤُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    tr:"Allāhu lā ilāha illā huwa-l-Ḥayyu-l-Qayyūm. Lā taʾkhudhuhu sinatun wa lā nawm. Lahu mā fi-s-samāwāti wa mā fi-l-arḍ. Man dha-lladhī yashfaʿu ʿindahu illā bi-idhnih. Yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihi illā bimā shāʾ. Wasiʿa kursiyyuhu-s-samāwāti wa-l-arḍ, wa lā yaʾūduhu ḥifẓuhumā, wa huwa-l-ʿAliyyu-l-ʿAẓīm.",mn:""},
+    tr:"Allāhu lā ilāha illā huwa-l-Ḥayyu-l-Qayyūm. Lā taʾkhudhuhu sinatun wa lā nawm. Lahu mā fi-s-samāwāti wa mā fi-l-arḍ. Man dha-lladhī yashfaʿu ʿindahu illā bi-idhnih. Yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihi illā bimā shāʾ. Wasiʿa kursiyyuhu-s-samāwāti wa-l-arḍ, wa lā yaʾūduhu ḥifẓuhumā, wa huwa-l-ʿAliyyu-l-ʿAẓīm.",mn:"Allah — there is no god but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and the earth. Who can intercede with Him except by His leave? He knows what is before and behind them, and they grasp nothing of His knowledge except as He wills. His Kursī extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great. (Whoever recites it after each prayer, nothing stands between him and Paradise but death.)"},
   {id:"ikhlas",n:3,ref:"Sūrah 112 · Al-Ikhlāṣ ×3",ar:"قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
     tr:"Qul huwa-llāhu aḥad… — recite three times.",mn:"Reciting these three sūrahs three times, morning and evening, suffices you against all things."},
   {id:"falaq",n:3,ref:"Sūrah 113 · Al-Falaq ×3",ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، مِنْ شَرِّ مَا خَلَقَ، وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ، وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
@@ -1564,7 +1582,28 @@ function renderAzkar(){
   if(all && !azkarDone[flag]){ azkarDone[flag]=true; store.set("azkarDone",azkarDone);
     if(document.getElementById("view-azkar").classList.contains("active")) celebrate(`${label[0].toUpperCase()+label.slice(1)} adhkār complete`, true); }
   if(!all && azkarDone[flag]){ azkarDone[flag]=false; store.set("azkarDone",azkarDone); }
-  renderMascot();
+  renderMascot(); renderAfterPrayer(); renderSunnah();
+}
+function azkarById(id){ return AZKAR.find(z=>z.id===id); }
+// The special sūrahs & dhikr the Prophet ﷺ taught to recite after every obligatory prayer.
+function renderAfterPrayer(){
+  const box=$("afterPrayerBody"); if(!box||box.dataset.built)return;
+  const rows=[
+    {name:"Āyat al-Kursī",id:"kursi",when:"once after every prayer"},
+    {name:"Sūrat al-Ikhlāṣ",id:"ikhlas",when:"×1 after each prayer · ×3 after Fajr & Maghrib"},
+    {name:"Sūrat al-Falaq",id:"falaq",when:"×1 after each prayer · ×3 after Fajr & Maghrib"},
+    {name:"Sūrat an-Nās",id:"nas",when:"×1 after each prayer · ×3 after Fajr & Maghrib"},
+  ];
+  let html=`<p class="note" style="margin:6px 0 2px">These were a regular practice of the Prophet ﷺ after each fard prayer.</p>`;
+  html+=rows.map(r=>{ const z=azkarById(r.id); if(!z||!z.ar)return"";
+    return `<div class="zkr afterp-item"><div class="nm">${esc(r.name)} <span class="afterp-when">${esc(r.when)}</span></div>`+
+      `<div class="ar" lang="ar">${qwrap(z.ar)}</div><div class="tr">${esc(z.tr)}</div>`+
+      `${z.mn?`<div class="mn">${esc(z.mn)}</div>`:""}</div>`; }).join("");
+  html+=`<div class="zkr afterp-item"><div class="nm">Tasbīḥ after prayer <span class="afterp-when">×33 each, then once</span></div>`+
+    `<div class="ar" lang="ar">${qwrap("سُبْحَانَ ٱللَّهِ · ٱلْحَمْدُ لِلَّهِ · ٱللَّهُ أَكْبَرُ")}</div>`+
+    `<div class="tr">Subḥān-Allāh ×33 · Al-ḥamdu lillāh ×33 · Allāhu akbar ×33 — then: Lā ilāha illā-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr.</div>`+
+    `<div class="mn">“Glory be to Allah” ×33, “All praise is to Allah” ×33, “Allah is the Greatest” ×33, then the words of tawḥīd to complete 100 — whoever does this after each prayer, his sins are forgiven though they be like the foam of the sea. (Muslim)</div></div>`;
+  box.innerHTML=html; box.dataset.built="1";
 }
 $("azkarList").addEventListener("click",e=>{
   const tc=e.target.closest(".tapcount"); const rs=e.target.closest(".reset");
@@ -2052,6 +2091,18 @@ const DUA_CATS=[
     {ar:"اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ",tr:"Allāhumma raḥmataka arjū falā takilnī ilā nafsī ṭarfata ʿayn, wa aṣliḥ lī shaʾnī kullah, lā ilāha illā ant",mn:"O Allah, it is Your mercy I hope for, so do not leave me to myself even for the blink of an eye; set right all my affairs. There is no god but You.",ref:"Abū Dāwūd",when:"In worry or hard times"},
     {ar:"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",tr:"Ḥasbunā-llāhu wa niʿma-l-wakīl",mn:"Allah is sufficient for us, and He is the best Disposer of affairs.",ref:"Qur'ān 3:173",when:"When afraid or placing trust in Allah"},
   ]},
+  {id:"special",name:"Special Occasions",items:[
+    {ar:"ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",tr:"Dhahaba-ẓ-ẓamaʾu wa-btallati-l-ʿurūqu wa thabata-l-ajru in shāʾa-llāh",mn:"The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.",ref:"Abū Dāwūd",when:"When breaking your fast (Ramaḍān)"},
+    {ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",tr:"Allāhumma innaka ʿafuwwun tuḥibbu-l-ʿafwa fa-ʿfu ʿannī",mn:"O Allah, You are Most Forgiving and You love to forgive, so forgive me.",ref:"Tirmidhī",when:"On Laylat al-Qadr (last ten nights of Ramaḍān)"},
+    {ar:"اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ",tr:"Allāhumma innī astakhīruka bi-ʿilmik, wa astaqdiruka bi-qudratik, wa asʾaluka min faḍlika-l-ʿaẓīm, fa-innaka taqdiru wa lā aqdir, wa taʿlamu wa lā aʿlam, wa anta ʿallāmu-l-ghuyūb",mn:"O Allah, I seek Your guidance by Your knowledge, and strength by Your power, and I ask You of Your great bounty — for You are able and I am not, You know and I do not, and You are the Knower of all the unseen. (The opening of Ṣalāt al-Istikhārah.)",ref:"Bukhārī",when:"When deciding on an important matter"},
+    {ar:"اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",tr:"Allāhumma Rabba hādhihi-d-daʿwati-t-tāmmah wa-ṣ-ṣalāti-l-qāʾimah, āti Muḥammadani-l-wasīlata wa-l-faḍīlah, wa-bʿathhu maqāman maḥmūdani-lladhī waʿadtah",mn:"O Allah, Lord of this perfect call and established prayer, grant Muḥammad the means (al-wasīlah) and the excellence, and raise him to the praised station You have promised him.",ref:"Bukhārī",when:"After hearing the adhān"},
+    {ar:"اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",tr:"Allāhumma-ftaḥ lī abwāba raḥmatik",mn:"O Allah, open for me the gates of Your mercy.",ref:"Muslim",when:"When entering the mosque"},
+    {ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",tr:"Allāhumma innī asʾaluka min faḍlik",mn:"O Allah, I ask You of Your bounty.",ref:"Muslim",when:"When leaving the mosque"},
+    {ar:"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ",tr:"Allāhumma ṣalli wa sallim ʿalā nabiyyinā Muḥammadin wa ʿalā ālihi wa ṣaḥbihi ajmaʿīn",mn:"O Allah, send blessings and peace upon our Prophet Muḥammad, his family and all his companions.",ref:"Sunnah — especially on Friday",when:"Friday (send abundant ṣalawāt)"},
+    {ar:"بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",tr:"Bismillāhi walajnā, wa bismillāhi kharajnā, wa ʿalā-llāhi Rabbinā tawakkalnā",mn:"In the name of Allah we enter, in the name of Allah we leave, and upon Allah our Lord we rely.",ref:"Abū Dāwūd",when:"When entering your home"},
+    {ar:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",tr:"Aʿūdhu billāhi mina-sh-shayṭāni-r-rajīm",mn:"I seek refuge in Allah from the accursed devil.",ref:"Bukhārī & Muslim",when:"When you feel angry"},
+    {ar:"الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا",tr:"Al-ḥamdu lillāhi-lladhī ʿāfānī mimma-btalāka bih wa faḍḍalanī ʿalā kathīrin mimman khalaqa tafḍīlā",mn:"All praise is for Allah who kept me safe from that with which He tested you, and favoured me greatly over much of His creation. (Say it quietly, so as not to hurt the afflicted person.)",ref:"Tirmidhī",when:"On seeing someone afflicted or in trial"},
+  ]},
   {id:"forgive",name:"Forgiveness",items:[
     {ar:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",tr:"Astaghfiru-llāha-l-ʿaẓīma-lladhī lā ilāha illā huwa-l-Ḥayyu-l-Qayyūmu wa atūbu ilayh",mn:"I seek the forgiveness of Allah the Magnificent, there is no god but He, the Ever-Living, the Sustainer, and I turn to Him in repentance.",ref:"Abū Dāwūd / Tirmidhī",when:"To seek forgiveness anytime"},
     {ar:"رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",tr:"Rabbanā ẓalamnā anfusanā wa in lam taghfir lanā wa tarḥamnā lanakūnanna mina-l-khāsirīn",mn:"Our Lord, we have wronged ourselves; if You do not forgive us and have mercy on us, we will surely be among the losers.",ref:"Qur'ān 7:23",when:"In sincere repentance"},
@@ -2104,6 +2155,7 @@ const DUA_CATS=[
 // A background that fits the meaning of each situation.
 const DUA_THEME={
   distress:{bg:"linear-gradient(160deg,#1b2a4a 0%,#245d61 100%)",glow:"rgba(120,200,210,.22)",motif:"🕊️"},
+  special:{bg:"linear-gradient(160deg,#2a2160 0%,#7a4e86 60%,#c98a4f 100%)",glow:"rgba(255,215,160,.26)",motif:"🌟"},
   forgive:{bg:"linear-gradient(160deg,#3a3360 0%,#b16a3f 68%,#e3a95e 100%)",glow:"rgba(255,215,150,.26)",motif:"🌅"},
   guidance:{bg:"linear-gradient(160deg,#123a38 0%,#9a7026 100%)",glow:"rgba(255,220,140,.24)",motif:"📖"},
   protect:{bg:"linear-gradient(160deg,#0e2b28 0%,#1c4d6c 100%)",glow:"rgba(120,190,220,.2)",motif:"🛡️"},
@@ -2589,6 +2641,32 @@ async function toggleReadRemind(on){
   const ok=("Notification" in window)&&Notification.permission==="granted";
   toast(on?(ok?"Daily reading reminder on":"Reminder on — allow notifications for a pop-up"):"Daily reading reminder off");
 }
+/* ---- Reminder after EACH prayer: recite Āyat al-Kursī & the 3 Quls ---- */
+let postPrayerOn=store.get("post_prayer_on",false);
+const POST_PRAYER_OFFSET=10; // minutes after the adhān, to allow time to pray
+const POST_PRAYER_READ={ fajr:"Recite Sūrat Yā-Sīn 📖", maghrib:"Recite Sūrat al-Wāqiʿah 📖", isha:"Recite Sūrat al-Mulk & the last 2 āyāt of al-Baqarah 📖" };
+function postPrayerBody(k){ return POST_PRAYER_READ[k] || "Recite Āyat al-Kursī & the 3 Quls (Ikhlāṣ · Falaq · Nās) 📖"; }
+function writePostPrayer(){ store.set("post_prayer_remind",{on:!!postPrayerOn,offset:POST_PRAYER_OFFSET}); try{ window.dispatchEvent(new Event("salah:changed")); }catch(e){} }
+function postPrayerTick(){
+  if(!postPrayerOn || !Array.isArray(schedule)) return;
+  const now=Date.now(), off=POST_PRAYER_OFFSET*60000, dk=dayKeyNow();
+  let fired=store.get("pp_fired_"+dk,[]); if(!Array.isArray(fired))fired=[];
+  for(const p of schedule){
+    if(p.day!==0 || p.azkar || !p.alarm || !p.at) continue;
+    const ft=p.at.getTime()+off;
+    if(now>=ft && now<ft+120000 && fired.indexOf(p.k)<0){
+      fired.push(p.k); store.set("pp_fired_"+dk,fired);
+      notify("After "+p.en+" 🕌",{body:postPrayerBody(p.k),tag:"post-prayer",icon:"icon-192.png",badge:"icon-192.png"});
+    }
+  }
+}
+async function togglePostPrayer(on){
+  postPrayerOn=on; store.set("post_prayer_on",on);
+  if(on && ("Notification" in window) && Notification.permission==="default"){ try{ await Notification.requestPermission(); }catch(e){} }
+  writePostPrayer();
+  const ok=("Notification" in window)&&Notification.permission==="granted";
+  toast(on?(ok?"After-prayer reminder on":"Reminder on — allow notifications for a pop-up"):"After-prayer reminder off");
+}
 
 /* ---- 30-Day Qur'ān plan (finish the Qur'ān, a portion after each prayer) ---- */
 const PLAN_PRAYERS=["Fajr","Dhuhr","ʿAsr","Maghrib","ʿIshāʾ"];
@@ -2633,10 +2711,10 @@ async function fetchRange(ps,pe){
 function needsBism(o){ return o.ni===1 && o.sn!==1 && o.sn!==9; }
 const BISM="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 let _prItems=[], _prCtx=null;
-function prKey(){ return "plan_read_"+dayKeyNow()+"_"+(_prCtx?_prCtx.i:0); }
+function prKey(){ const c=_prCtx; if(c&&c.sunnah) return "sunnah_read_"+dayKeyNow()+"_"+c.sid; return "plan_read_"+dayKeyNow()+"_"+(c?c.i:0); }
 function prUpto(){ return Math.max(0,Math.min(_prItems.length, store.get(prKey(),0)|0)); }
 function prSetUpto(n){ n=Math.max(0,Math.min(_prItems.length,n)); store.set(prKey(),n);
-  if(n>=_prItems.length && _prItems.length) setPlanPortion(_prCtx.i,_prCtx.portions,true);
+  if(n>=_prItems.length && _prItems.length){ if(_prCtx&&_prCtx.sunnah) markSunnahDone(_prCtx.sid,true); else setPlanPortion(_prCtx.i,_prCtx.portions,true); }
   renderPrBody();
 }
 async function openPlanReader(ps,pe,i,portions,label){
@@ -2671,7 +2749,7 @@ function renderPrBody(){
     _prItems.forEach((o,idx)=>{
       if(needsBism(o)&&o.sn!==lastS) html+=`<div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div>`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
-      const translit=recTranslit?`<div class="pr-tr">${esc(tajweedLine(ar))}</div>`:"";
+      const translit=recTranslit?`<div class="pr-tr">${esc(tajweedSoundLine(ar))}</div>`:"";
       const trans=recTrans?`${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${esc(o.en)}</div>`:"";
       html+=`<div class="kahf-ayah${read?' read':''}"><span class="num">${o.sn}:${o.ni}</span><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
     });
@@ -2682,9 +2760,33 @@ function renderPrBody(){
   body.querySelectorAll(".pr-tog button").forEach(b=>b.onclick=()=>{ const t=b.dataset.pt; if(t==="trans"){ recTrans=!recTrans; store.set("rec_trans",recTrans); const cb=$("recTransOn"); if(cb)cb.checked=recTrans; } else if(t==="taj"){ tajColor=!tajColor; store.set("rec_tajweed",tajColor); if(typeof updateTajUI==="function")updateTajUI(); } else { recTranslit=!recTranslit; store.set("rec_translit",recTranslit); } renderPrBody(); });
   body.querySelectorAll(".kahf-read").forEach(btn=>btn.onclick=()=>{ const k=+btn.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   body.querySelectorAll(".rb-num").forEach(nel=>nel.onclick=ev=>{ ev.stopPropagation(); const k=+nel.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
-  const done=$("prDone"); if(done)done.onclick=()=>{ setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
+  const done=$("prDone"); if(done)done.onclick=()=>{ if(_prCtx&&_prCtx.sunnah) markSunnahDone(_prCtx.sid,true); else setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
 }
 function closePlanReader(){ const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="hidden";}catch(e){} }
+/* ---- Sunnah readings after specific prayers (Yā-Sīn, al-Wāqiʿah, al-Mulk, Baqarah 2:285–286) ---- */
+const DAILY_SUNNAH=[
+  {id:"yasin",prayer:"Fajr",surah:36,name:"Sūrat Yā-Sīn",from:1,to:83},
+  {id:"waqiah",prayer:"Maghrib",surah:56,name:"Sūrat al-Wāqiʿah",from:1,to:96},
+  {id:"mulk",prayer:"ʿIshāʾ",surah:67,name:"Sūrat al-Mulk",from:1,to:30},
+  {id:"baqlast",prayer:"ʿIshāʾ",surah:2,name:"Last 2 āyāt of al-Baqarah",from:285,to:286},
+];
+function sunnahDone(id){ const m=store.get("sunnah_done_"+dayKeyNow(),{})||{}; return !!m[id]; }
+function markSunnahDone(id,val){ const k="sunnah_done_"+dayKeyNow(); const m=store.get(k,{})||{}; m[id]=val; store.set(k,m); renderSunnah(); renderMascot(); if(val)toast("Recitation complete ✓"); }
+function renderSunnah(){
+  const box=$("sunnahBody"); if(!box)return;
+  box.innerHTML=DAILY_SUNNAH.map(s=>{ const done=sunnahDone(s.id), n=s.to-s.from+1;
+    const sub=s.from===s.to?`āyah ${s.surah}:${s.from}`:`${s.surah}:${s.from}–${s.to} · ${n} āyāt`;
+    return `<div class="sunnah-item${done?' done':''}"><div class="sunnah-meta"><span class="sunnah-when">After ${esc(s.prayer)}</span><span class="sunnah-nm">${esc(s.name)}</span><span class="sunnah-sub">${sub}</span></div><button class="sunnah-read" data-sid="${s.id}">${done?"✓ Read today":"📖 Read"}</button></div>`;
+  }).join("");
+  box.querySelectorAll(".sunnah-read").forEach(b=>b.onclick=()=>{ const s=DAILY_SUNNAH.find(x=>x.id===b.dataset.sid); if(s)openSunnahReader(surahFirstGlobal(s.surah)+s.from-1,surahFirstGlobal(s.surah)+s.to-1,s.id,s.name); });
+}
+async function openSunnahReader(ps,pe,sid,label){
+  const m=$("planReaderModal"), body=$("prBody"); if(!m||!body)return;
+  m.hidden=false; try{document.body.style.overflow="hidden";}catch(e){}
+  _prCtx={sunnah:true,sid,ps,pe,label}; $("prTitle").textContent=label; $("prSub").textContent="Loading…"; body.innerHTML=`<div class="kahf-load">Loading the Qur'ān…</div>`;
+  try{ _prItems=await fetchRange(ps,pe); $("prSub").textContent=`${portionLabel(ps,pe)} · ${_prItems.length} āyāt`; renderPrBody(); body.scrollTop=0; }
+  catch(e){ $("prSub").textContent=""; body.innerHTML=`<div class="kahf-err">Couldn't load the Qur'ān — connect to the internet and try again.</div>`; }
+}
 function renderPlan(){
   const body=$("planBody"); if(!body)return; const p=planGet();
   if(!p||!p.on){
@@ -2893,11 +2995,10 @@ function tajweedColorHtml(ar){
     buf += c.rule ? `<span class="tj tj-${c.rule}">${esc(c.raw)}</span>` : esc(c.raw); });
   flush(); return out;
 }
-function tajLegendHtml(){ return `<div class="taj-legend"><b>Tajwīd colours</b>`+
-  `<span class="tjl tj-ghunnah">Ghunnah · nasal</span><span class="tjl tj-ikhfa">Ikhfāʾ · hide</span>`+
-  `<span class="tjl tj-idgham">Idghām · merge</span><span class="tjl tj-iqlab">Iqlāb · ن→m</span>`+
-  `<span class="tjl tj-qalqalah">Qalqalah · echo</span><span class="tjl tj-madd">Madd · prolong</span>`+
-  `<em>A learning aid — follow a qualified teacher to perfect it.</em></div>`; }
+function tajLegendHtml(){ const order=["ghunnah","ikhfa","idgham","iqlab","qalqalah","madd"];
+  return `<div class="taj-legend"><b>Tajwīd colours — how to read each one</b>`+
+  order.map(r=>`<span class="tjl-row"><span class="tjl tj-${r}">${esc(TJ_NAME[r])}</span><span class="tjl-s">${esc(TJ_SOUND[r])}</span></span>`).join("")+
+  `<em>A learning aid — follow a qualified teacher and listen to a qāriʾ to perfect the sounds.</em></div>`; }
 function qwrap(t){ return tajColor ? tajweedColorHtml(t) : qwrapPlain(t); }
 const AR_MARKS="ًٌٍَُِّْٰٕٖۣ۪ۭٓٔٗ٘ۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬";
 function isArMark(ch){ return AR_MARKS.indexOf(ch)>=0; }
@@ -2963,19 +3064,57 @@ function analyzeWord(w){
 }
 // Whole-āyah pronunciation line, built from the Arabic so it stays consistent with the letter view.
 function tajweedLine(ar){ return String(ar||"").trim().split(/\s+/).map(w=>analyzeWord(w).translit).filter(Boolean).join(" "); }
+// What each coloured rule is, and HOW to make its sound (so the reader knows how to read it).
+const TJ_NAME={ghunnah:"Ghunnah",qalqalah:"Qalqalah",ikhfa:"Ikhfāʾ",idgham:"Idghām",iqlab:"Iqlāb",madd:"Madd"};
+const TJ_SOUND={
+  ghunnah:"hum through the nose — hold the n/m about 2 counts",
+  qalqalah:"a light bounce or echo on the letter (q, ṭ, b, j, d)",
+  ikhfa:"soften the n into a light nasal, gliding into the next letter",
+  idgham:"merge the n into the next letter — it doubles (e.g. min rabbihim → mir-rabbihim)",
+  iqlab:"read the n as a nasal m (e.g. min baʿd → mim baʿd)",
+  madd:"stretch the vowel longer — about 4 to 6 counts"
+};
+// Pronunciation line that also applies the cross-word SOUND changes of tajwīd (idghām, iqlāb).
+function tajweedSoundLine(ar){
+  const words=String(ar||"").trim().split(/\s+/);
+  const lat=words.map(w=>analyzeWord(w).translit);
+  const cl=tajweedRules(ar), byWord={};
+  cl.forEach(c=>{ (byWord[c.wi]=byWord[c.wi]||[]).push(c); });
+  for(let i=0;i<lat.length-1;i++){
+    const w=byWord[i]; if(!w||!w.length||!lat[i]) continue;
+    const last=w[w.length-1]; if(!last.rule) continue;
+    if(last.rule==="iqlab"){ lat[i]=lat[i].replace(/n$/,"m"); }               // n → m before b
+    else if(last.rule==="idgham" && /n$/.test(lat[i]) && lat[i+1]){            // merge n into next (it doubles)
+      const w2=byWord[i+1], first=w2&&w2[0];
+      const alreadyDoubled=first && first.marks.indexOf("ّ")>=0;          // next letter already carries a shadda
+      const stem=lat[i].replace(/n$/,"");
+      if(alreadyDoubled){ lat[i]=stem+"-"+lat[i+1]; lat[i+1]=""; }             // doubling is already in lat[i+1]
+      else { const c0=(lat[i+1].match(/^[^aeiouāūīʾ-]/)||[])[0]; if(c0){ lat[i]=stem+c0+"-"+lat[i+1]; lat[i+1]=""; } }
+    }
+  }
+  return lat.filter(Boolean).join(" ");
+}
 function openLetters(word){
   const pop=$("letterPop"); if(!pop)return; const a=analyzeWord(word); if(!a.clusters.length)return;
   $("lpWord").textContent=word; $("lpTranslit").textContent=a.translit;
-  let anySilent=false, anyMerge=false;
-  $("lpLetters").innerHTML=a.clusters.map(c=>{ const marks=c.marks.filter(m=>m!=="ـ").join("");
-    let cls="lp-let", tag="";
+  const rc=tajweedRules(word); const rules={}; rc.forEach((c,i)=>{ if(c.rule)rules[i]=c.rule; }); // tajwīd rule per letter
+  let anySilent=false, anyMerge=false; const seen={};
+  $("lpLetters").innerHTML=a.clusters.map((c,i)=>{ const marks=c.marks.filter(m=>m!=="ـ").join("");
+    let cls="lp-let", tag="", gcls="lp-glyph";
+    const rule=rules[i];
     if(c.silent){ cls+=" lp-silent"; tag=`<div class="lp-tag">silent</div>`; anySilent=true; }
     else if(c.assimilate){ cls+=" lp-merge"; tag=`<div class="lp-tag">merged · doubled</div>`; anyMerge=true; }
+    else if(rule){ gcls+=" tj tj-"+rule; tag=`<div class="lp-tag tjt-${rule}">${esc(TJ_NAME[rule])}</div>`; seen[rule]=1; }
     else if(c.wasl){ cls+=" lp-wasl"; tag=`<div class="lp-tag">start only</div>`; }
     else if(c.islong){ tag=`<div class="lp-tag">long</div>`; }
-    return `<div class="${cls}"><div class="lp-glyph" lang="ar" dir="rtl">${esc(c.base+marks)}</div><div class="lp-name">${esc(c.name)}</div><div class="lp-tr">${esc(c.translit)}</div>${tag}</div>`; }).join("");
-  const note=$("lpNote"); if(note){ const bits=[]; if(anySilent)bits.push("Grey letters are <b>not sounded</b>"); if(anyMerge)bits.push("the sun-letter lām <b>merges</b> into the next letter and doubles it");
-    note.innerHTML = bits.length ? "💡 "+bits.join(" · ")+". This is how it's read in tajwīd — listen to a qāriʾ to perfect it." : "Read left to right. Listen to a qāriʾ to perfect the sounds."; }
+    return `<div class="${cls}"><div class="${gcls}" lang="ar" dir="rtl">${esc(c.base+marks)}</div><div class="lp-name">${esc(c.name)}</div><div class="lp-tr">${esc(c.translit)}</div>${tag}</div>`; }).join("");
+  const note=$("lpNote"); if(note){ const bits=[];
+    if(anySilent)bits.push("Grey letters are <b>not sounded</b>");
+    if(anyMerge)bits.push("the sun-letter lām <b>merges</b> into the next letter and doubles it");
+    const rs=Object.keys(seen).map(r=>`<span class="tj tj-${r}">${esc(TJ_NAME[r])}</span> — ${esc(TJ_SOUND[r])}`);
+    let html = bits.length ? "💡 "+bits.join(" · ")+"." : "";
+    if(rs.length) html += (html?"<br>":"")+"🎨 "+rs.join("<br>🎨 ");
+    note.innerHTML = html ? html+"<br><em>Listen to a qāriʾ to perfect it.</em>" : "Read right to left. Listen to a qāriʾ to perfect the sounds."; }
   const say=$("lpSay"); if(say){ const ok=("speechSynthesis" in window); say.hidden=!ok; say.onclick=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang="ar-SA"; u.rate=0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }; }
   pop.hidden=false; try{document.body.style.overflow="hidden";}catch(e){}
 }
@@ -3055,13 +3194,6 @@ $("findBtn").addEventListener("click",openSearch);
 $("planBtn").addEventListener("click",openPlan);
 $("planClose").addEventListener("click",closePlan);
 $("prClose").addEventListener("click",closePlanReader);
-$("cmtBtn").addEventListener("click",openComments);
-$("cmtBtn2").addEventListener("click",openComments);
-$("cmtClose").addEventListener("click",closeComments);
-$("cmtSend").addEventListener("click",submitComment);
-$("cmtUnlock").addEventListener("click",toggleCmtOwner);
-$("fbSave").addEventListener("click",()=>{ store.set("fb_pid",$("fbPid").value.trim()); store.set("fb_key",$("fbKey").value.trim()); store.set("fb_owner",$("fbOwner").value); toast("Comment settings saved"); });
-(function(){ const a=$("fbPid"),b=$("fbKey"),c=$("fbOwner"); if(a)a.value=store.get("fb_pid",""); if(b)b.value=store.get("fb_key",""); if(c)c.value=store.get("fb_owner",""); })();
 $("shareBtn").addEventListener("click",shareApp);
 $("shareBtn2").addEventListener("click",shareApp);
 (function(){ const sui=$("shareUrlInput"); if(!sui)return; sui.value=(store.get("share_url","")||"")||shareUrl(); sui.addEventListener("change",e=>{ store.set("share_url",(e.target.value||"").trim()); toast("Share link saved"); }); })();
@@ -3095,6 +3227,8 @@ updateStyleSeg();
 $("readRemindOn").checked=readRemindOn;
 $("readRemindTime").value=readRemindTime;
 $("readRemindOn").addEventListener("change",e=>toggleReadRemind(e.target.checked));
+$("postPrayerOn").checked=postPrayerOn;
+$("postPrayerOn").addEventListener("change",e=>togglePostPrayer(e.target.checked));
 $("readRemindTime").addEventListener("change",e=>{ readRemindTime=e.target.value||"20:00"; store.set("read_remind_time",readRemindTime); writeReadRemind(); toast("Reminder time set to "+readRemindTime); });
 $("recPerDayInput").value=recPerDay;
 $("recPerDayInput").addEventListener("change",e=>{ let v=Math.max(1,Math.min(20,parseInt(e.target.value,10)||3)); recPerDay=v; e.target.value=v; store.set("rec_perday",v); renderRecite(); });
@@ -3110,10 +3244,10 @@ renderDua();
 renderFab();
 renderMascot();
 show(location.hash.slice(1)||"recite");
-updateKahfRemind(); writeReadRemind();
+updateKahfRemind(); writeReadRemind(); writePostPrayer();
 refreshWeather(false);
 setInterval(()=>refreshWeather(false), 20*60*1000);
-setInterval(()=>{ const [,,d]=ymdIn(P.tz,new Date()); if(d!==build.day){ build.day=d; build(); renderVerse(); renderMascot(); renderRamadan(); renderSpecial(); updateKahfRemind(); if(document.getElementById("view-azkar").classList.contains("active"))renderAzkar(); } applyTheme(); if(new Date().getSeconds()%20===0) renderSky(); kahfRemindTick(); readRemindTick(); tick(false); },1000);
+setInterval(()=>{ const [,,d]=ymdIn(P.tz,new Date()); if(d!==build.day){ build.day=d; build(); renderVerse(); renderMascot(); renderRamadan(); renderSpecial(); updateKahfRemind(); if(document.getElementById("view-azkar").classList.contains("active"))renderAzkar(); } applyTheme(); if(new Date().getSeconds()%20===0) renderSky(); kahfRemindTick(); readRemindTick(); postPrayerTick(); tick(false); },1000);
 build.day=ymdIn(P.tz,new Date())[2];
 })();
 </script>
