@@ -457,8 +457,13 @@ body.rec-view #treeSide{display:block}
 :root[data-theme="dark"] .tj-iqlab,:root:not([data-theme="light"]) .tj-iqlab{color:#c4a7ff}
 :root[data-theme="dark"] .tj-qalqalah,:root:not([data-theme="light"]) .tj-qalqalah{color:#ff9a9a}
 :root[data-theme="dark"] .tj-madd,:root:not([data-theme="light"]) .tj-madd{color:#f0b06a}
-.taj-legend{display:flex;flex-direction:column;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 10px;font-size:11px}
-.taj-legend>b{font-size:11.5px;color:var(--ink)}
+.taj-legend{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 10px;font-size:11px}
+.taj-legend>summary{cursor:pointer;list-style:none}
+.taj-legend>summary::-webkit-details-marker{display:none}
+.taj-legend>summary>b:first-child{font-size:11.5px;color:var(--ink);display:block}
+.taj-legend>summary>b:first-child::after{content:" ▾ minimize";color:var(--muted);font-weight:600;font-size:10px}
+.taj-legend:not([open])>summary>b:first-child::after{content:" ▸ show how to read"}
+.taj-legend-body{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .tjl-row{display:block;margin-bottom:10px}
 .tjl{font-weight:700;white-space:normal} .tjl::before{content:"● "}
 .tjl-s{display:block;color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:1px}
@@ -468,7 +473,7 @@ body.rec-view #treeSide{display:block}
 .tjl-row .tjl-s.tjl-dv{display:block;text-align:right;font-size:12.5px;line-height:1.7;color:var(--ink);opacity:.95;margin-top:2px}
 .taj-legend em.tjl-dv{display:block;text-align:right;font-size:11.5px;line-height:1.7}
 #lpNote .tjl-dv{display:block;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);margin-top:1px}
-.taj-legend>em{color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
+.taj-legend em{display:block;color:var(--muted);font-size:10.5px;font-style:italic;margin-top:2px}
 .rec-tajtog{display:block;width:100%;margin:8px 0 2px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 6px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
 .rec-tajtog.on{background:var(--band);color:var(--band-ink);border-color:transparent}
 .afterp{border:1px solid var(--line);border-radius:12px;padding:0 13px;background:var(--surface);margin-top:12px}
@@ -537,6 +542,9 @@ body.rec-view #treeSide{display:block}
 .lp-merge .lp-tag{background:rgba(176,141,87,.2);color:var(--brass)}
 .lp-wasl .lp-tag{background:rgba(176,141,87,.14);color:var(--brass)}
 .lp-say{margin:16px auto 0;display:block;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.lp-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.lp-btns .lp-say{margin:0}
+.lp-husary{background:var(--band);color:var(--band-ink);border-color:transparent}
 .lp-note{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
 .srch .srch-res,.srch .srch-quick{align-content:start}
 .rec-ref{font-size:12px;font-weight:600;color:var(--brass)}
@@ -891,7 +899,7 @@ body.rec-view #treeSide{display:block}
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 69</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 71</p>
     </details>
   </section>
 
@@ -1171,7 +1179,7 @@ body.rec-view #treeSide{display:block}
     <div class="lp-word" id="lpWord" lang="ar" dir="rtl"></div>
     <div class="lp-translit" id="lpTranslit"></div>
     <div class="lp-letters" id="lpLetters"></div>
-    <button class="lp-say" id="lpSay" hidden>🔊 Sound it out</button>
+    <div class="lp-btns"><button class="lp-say lp-husary" id="lpHusary" hidden>🔊 Āyah · Al-Ḥuṣarī</button><button class="lp-say" id="lpSay" hidden>🔈 Sound it out</button></div>
     <div class="lp-note" id="lpNote">Each letter on its own, read right to left. Tap a word to break it down (long-press in Book mode).</div>
   </div>
 </div>
@@ -2255,6 +2263,7 @@ let recTrans=store.get("rec_trans",true); // show translation in recitation
 let recStyle=store.get("rec_style","cards"); // "cards" (separate āyāt) or "book" (continuous)
 let recTranslit=store.get("rec_translit",false); // show Latin pronunciation line
 let tajColor=store.get("rec_tajweed",false); // colour-code tajwīd rules on the Arabic
+let tajLegendOpen=store.get("taj_legend_open",true); // tajwīd legend expanded/minimized
 // Progress counts EVERY āyah marked read (including partial ones in the current batch).
 function updateRecProg(){
   const done=Math.min(QURAN_TOTAL, recPos + (recPos<QURAN_TOTAL ? batchRead.size : 0));
@@ -2376,19 +2385,19 @@ function paintBatch(){
   if(recStyle==="book"){
     let lastS=null, inner="";
     batchItems.forEach((o,i)=>{ const g=batchStart+i, read=batchRead.has(g);
-      if(needsBism(o)&&o.sn!==lastS) inner+=`</div><div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div><div class="rec-book" dir="rtl" lang="ar">`;
+      if(needsBism(o)&&o.sn!==lastS) inner+=`</div><div class="pr-bism" lang="ar" dir="rtl" data-s="1" data-a="1">${qwrap(BISM)}</div><div class="rec-book" dir="rtl" lang="ar">`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar;
-      inner+=`<span class="rb-ayah${read?' read':''}" data-g="${g}">${qwrap(ar)}<span class="rb-num">${toArabicNum(o.ni)}</span> </span>`;
+      inner+=`<span class="rb-ayah${read?' read':''}" data-g="${g}" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}<span class="rb-num">${toArabicNum(o.ni)}</span> </span>`;
     });
     list.innerHTML=`<div class="rec-book" dir="rtl" lang="ar">`+inner+`</div><div class="rec-booktip">Tap an āyah to mark it read · long-press a word to read it letter by letter 🔤</div>`;
     list.querySelectorAll(".rb-ayah").forEach(s=>s.onclick=()=>markAyahRead(+s.dataset.g));
   } else {
     let lastS=null, inner="";
     batchItems.forEach((o,i)=>{ const g=batchStart+i, read=batchRead.has(g);
-      if(needsBism(o)&&o.sn!==lastS) inner+=`<div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div>`;
+      if(needsBism(o)&&o.sn!==lastS) inner+=`<div class="pr-bism" lang="ar" dir="rtl" data-s="1" data-a="1">${qwrap(BISM)}</div>`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar;
       const trans = recTrans ? `${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${o.en}</div>` : "";
-      inner+=`<div class="rec-ayah${read?' read':''}"><div class="rec-ref">${o.s} · ${o.sn}:${o.ni}<button class="ay-play" data-g="${g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button></div><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${trans}<button class="rec-read" data-g="${g}">${read?"✓ Read":"Mark read"}</button></div>`;
+      inner+=`<div class="rec-ayah${read?' read':''}" data-g="${g}"><div class="rec-ref">${o.s} · ${o.sn}:${o.ni}<button class="ay-play" data-g="${g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button></div><div class="ar" lang="ar" dir="rtl" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}</div>${trans}<button class="rec-read" data-g="${g}">${read?"✓ Read":"Mark read"}</button></div>`;
     });
     list.innerHTML=inner+`<div class="rec-booktip">🔤 Can't read a word? Tap it to see the letters.　🔊 Tap the speaker to hear Al-Ḥuṣarī.</div>`;
     list.querySelectorAll(".rec-read").forEach(b=>b.onclick=()=>markAyahRead(+b.dataset.g));
@@ -2757,18 +2766,18 @@ function renderPrBody(){
   if(recStyle==="book"){
     html+=`<div class="rec-book" dir="rtl" lang="ar">`;
     _prItems.forEach((o,idx)=>{
-      if(needsBism(o)&&o.sn!==lastS){ html+=`</div><div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div><div class="rec-book" dir="rtl" lang="ar">`; }
+      if(needsBism(o)&&o.sn!==lastS){ html+=`</div><div class="pr-bism" lang="ar" dir="rtl" data-s="1" data-a="1">${qwrap(BISM)}</div><div class="rec-book" dir="rtl" lang="ar">`; }
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
-      html+=`<span class="rb-ayah${read?' read':''}" data-k="${idx+1}" data-g="${o.g}">${qwrap(ar)}<span class="rb-num" data-k="${idx+1}">${toArabicNum(o.ni)}</span> </span>`;
+      html+=`<span class="rb-ayah${read?' read':''}" data-k="${idx+1}" data-g="${o.g}" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}<span class="rb-num" data-k="${idx+1}">${toArabicNum(o.ni)}</span> </span>`;
     });
     html+=`</div><div class="rec-booktip">Tap an āyah number to mark read up to there · tap a word for its letters</div>`;
   } else {
     _prItems.forEach((o,idx)=>{
-      if(needsBism(o)&&o.sn!==lastS) html+=`<div class="pr-bism" lang="ar" dir="rtl">${qwrap(BISM)}</div>`;
+      if(needsBism(o)&&o.sn!==lastS) html+=`<div class="pr-bism" lang="ar" dir="rtl" data-s="1" data-a="1">${qwrap(BISM)}</div>`;
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
       const translit=recTranslit?`<div class="pr-tr">${esc(tajweedSoundLine(ar))}</div>`:"";
       const trans=recTrans?`${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${esc(o.en)}</div>`:"";
-      html+=`<div class="kahf-ayah${read?' read':''}"><span class="num">${o.sn}:${o.ni}</span><button class="ay-play" data-g="${o.g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button><div class="ar" lang="ar" dir="rtl">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
+      html+=`<div class="kahf-ayah${read?' read':''}" data-g="${o.g}"><span class="num">${o.sn}:${o.ni}</span><button class="ay-play" data-g="${o.g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button><div class="ar" lang="ar" dir="rtl" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
     });
   }
   html+=`<button class="plan-start" id="prDone" style="width:100%;margin-top:8px">✓ I've read this portion</button>`;
@@ -2778,7 +2787,7 @@ function renderPrBody(){
   body.querySelectorAll(".kahf-read").forEach(btn=>btn.onclick=()=>{ const k=+btn.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   body.querySelectorAll(".ay-play").forEach(b=>b.onclick=e=>{ e.stopPropagation(); playReciteAyah(+b.dataset.g,false); });
   const pall=$("prPlayAll"); if(pall)pall.onclick=()=>playRecitePortion(_prItems);
-  markPlaying(_recG);
+  markPlaying(_recG); wireTajLegends();
   body.querySelectorAll(".rb-num").forEach(nel=>nel.onclick=ev=>{ ev.stopPropagation(); const k=+nel.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   const done=$("prDone"); if(done)done.onclick=()=>{ if(_prCtx&&_prCtx.sunnah) markSunnahDone(_prCtx.sid,true); else setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
 }
@@ -2787,6 +2796,19 @@ function closePlanReader(){ stopRecite(); const m=$("planReaderModal"); if(m)m.h
 const HUSARY_BASE="https://cdn.islamic.network/quran/audio/128/ar.husary/";
 let _recAudio=null,_recG=null,_recQueue=null,_recQi=0;
 function husaryUrl(g){ return HUSARY_BASE+g+".mp3"; }
+/* Word-by-word audio (QuranWBW/Quran.com) — one recording per word; falls back to the device voice. */
+const WBW_BASE="https://audio.qurancdn.com/wbw/";
+const _pad3=n=>String(n).padStart(3,"0");
+function wordUrl(s,a,w){ return WBW_BASE+_pad3(s)+"_"+_pad3(a)+"_"+_pad3(w)+".mp3"; }
+let _wordAudio=null;
+function speakWord(text){ try{ if("speechSynthesis" in window){ const u=new SpeechSynthesisUtterance(text); u.lang="ar-SA"; u.rate=0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } }catch(e){} return false; }
+function playWordAudio(s,a,w,fallbackText){
+  try{ if(_wordAudio){ _wordAudio.pause(); _wordAudio.onerror=null; _wordAudio=null; } }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const au=new Audio(wordUrl(s,a,w)); _wordAudio=au;
+  au.onerror=()=>{ _wordAudio=null; if(!speakWord(fallbackText)) toast("Couldn't load the word audio — check your connection."); };
+  try{ au.play().catch(()=>{}); }catch(e){ if(!speakWord(fallbackText)) toast("Couldn't play the word audio."); }
+}
 function markPlaying(g){
   document.querySelectorAll(".ay-play.playing,.kahf-ayah.playing,.rec-ayah.playing,.rb-ayah.playing").forEach(x=>x.classList.remove("playing"));
   if(g!=null) document.querySelectorAll(`[data-g="${g}"]`).forEach(el=>{ if(el.classList.contains("ay-play")||el.classList.contains("rb-ayah"))el.classList.add("playing"); const c=el.closest&&el.closest(".kahf-ayah,.rec-ayah"); if(c)c.classList.add("playing"); });
@@ -3057,11 +3079,11 @@ function tajweedColorHtml(ar){
   flush(); return out;
 }
 function tajLegendHtml(){ const order=["ghunnah","ikhfa","idgham","iqlab","qalqalah","madd"];
-  return `<div class="taj-legend"><b>Tajwīd colours — how to read each one</b>`+
-  `<b class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_TITLE}</b>`+
+  return `<details class="taj-legend"${tajLegendOpen?" open":""}><summary><b>Tajwīd colours — how to read each one</b><b class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_TITLE}</b></summary><div class="taj-legend-body">`+
   order.map(r=>`<span class="tjl-row"><span class="tjl tj-${r}">${esc(TJ_NAME[r])} · <span class="tjl-dv" lang="dv" dir="rtl">${TJ_NAME_DV[r]}</span></span><span class="tjl-s">${esc(TJ_SOUND[r])}</span><span class="tjl-s tjl-dv" lang="dv" dir="rtl">${TJ_SOUND_DV[r]}</span></span>`).join("")+
   `<em>A learning aid — follow a qualified teacher and listen to a qāriʾ to perfect the sounds.</em>`+
-  `<em class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_FOOT}</em></div>`; }
+  `<em class="tjl-dv" lang="dv" dir="rtl">${TJ_LEGEND_DV_FOOT}</em></div></details>`; }
+function wireTajLegends(){ document.querySelectorAll("details.taj-legend").forEach(d=>{ d.ontoggle=()=>{ tajLegendOpen=d.open; store.set("taj_legend_open",tajLegendOpen); document.querySelectorAll("details.taj-legend").forEach(o=>{ if(o!==d&&o.open!==d.open)o.open=d.open; }); }; }); }
 function qwrap(t){ return tajColor ? tajweedColorHtml(t) : qwrapPlain(t); }
 const AR_MARKS="ًٌٍَُِّْٰٕٖۣ۪ۭٓٔٗ٘ۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬";
 function isArMark(ch){ return AR_MARKS.indexOf(ch)>=0; }
@@ -3173,7 +3195,7 @@ function tajweedSoundLine(ar){
   }
   return lat.filter(Boolean).join(" ");
 }
-function openLetters(word){
+function openLetters(word,ctx){ ctx=ctx||{};
   const pop=$("letterPop"); if(!pop)return; const a=analyzeWord(word); if(!a.clusters.length)return;
   $("lpWord").textContent=word; $("lpTranslit").textContent=a.translit;
   const rc=tajweedRules(word); const rules={}; rc.forEach((c,i)=>{ if(c.rule)rules[i]=c.rule; }); // tajwīd rule per letter
@@ -3190,14 +3212,23 @@ function openLetters(word){
   const note=$("lpNote"); if(note){ const bits=[];
     if(anySilent)bits.push("Grey letters are <b>not sounded</b>");
     if(anyMerge)bits.push("the sun-letter lām <b>merges</b> into the next letter and doubles it");
-    const rs=Object.keys(seen).map(r=>`<span class="tj tj-${r}">${esc(TJ_NAME[r])}</span> — ${esc(TJ_SOUND[r])}${TJ_SOUND_DV[r]?`<br><span class="tjl-dv" lang="dv" dir="rtl">${TJ_SOUND_DV[r]}</span>`:""}`);
+    const rs=Object.keys(seen).map(r=>`<span class="tj tj-${r}">${esc(TJ_NAME[r])}</span>${TJ_NAME_DV[r]?` <span class="tjl-dv" lang="dv" dir="rtl">(${TJ_NAME_DV[r]})</span>`:""} — ${esc(TJ_SOUND[r])}${TJ_SOUND_DV[r]?`<br><span class="tjl-dv" lang="dv" dir="rtl">${TJ_SOUND_DV[r]}</span>`:""}`);
     let html = bits.length ? "💡 "+bits.join(" · ")+"." : "";
     if(rs.length) html += (html?"<br>":"")+"🎨 "+rs.join("<br>🎨 ");
     note.innerHTML = html ? html+"<br><em>Listen to a qāriʾ to perfect it.</em>" : "Read right to left. Listen to a qāriʾ to perfect the sounds."; }
   const say=$("lpSay"); if(say){ const ok=("speechSynthesis" in window); say.hidden=!ok; say.onclick=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang="ar-SA"; u.rate=0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }; }
+  const hus=$("lpHusary");
+  if(hus){
+    if(ctx.s&&ctx.a&&ctx.wi){ hus.hidden=false; hus.textContent="🔊 Hear this word"; hus.onclick=()=>playWordAudio(ctx.s,ctx.a,ctx.wi,word); }
+    else if(ctx.g!=null){ hus.hidden=false; hus.textContent="🔊 Āyah · Al-Ḥuṣarī"; hus.onclick=()=>playReciteAyah(+ctx.g,false); }
+    else { hus.hidden=true; hus.onclick=null; }
+  }
   pop.hidden=false; try{document.body.style.overflow="hidden";}catch(e){}
 }
-function closeLetters(){ const p=$("letterPop"); if(p)p.hidden=true; try{document.body.style.overflow="";}catch(e){} try{speechSynthesis.cancel();}catch(e){} document.querySelectorAll(".qw-lit").forEach(x=>x.classList.remove("qw-lit")); }
+function closeLetters(){ const p=$("letterPop"); if(p)p.hidden=true; try{document.body.style.overflow="";}catch(e){} try{speechSynthesis.cancel();}catch(e){} try{ if(_wordAudio){_wordAudio.pause();_wordAudio=null;} }catch(e){} document.querySelectorAll(".qw-lit").forEach(x=>x.classList.remove("qw-lit")); }
+// Build the context (āyah + word position) for a tapped word, so the popover can play just that word.
+function lpCtx(w){ const g=w.closest("[data-g]"), c=w.closest("[data-a]"); const ctx={ g:g?+g.dataset.g:null };
+  if(c){ ctx.s=+c.dataset.s; ctx.a=+c.dataset.a; const i=[...c.querySelectorAll(".qw")].indexOf(w); if(i>=0)ctx.wi=i+1; } return ctx; }
 /* ---- Share the app (opens the share sheet — WhatsApp etc. — with the web link) ---- */
 function shareUrl(){
   const stored=(store.get("share_url","")||"").trim(); if(stored)return stored;
@@ -3278,14 +3309,14 @@ $("shareBtn").addEventListener("click",shareApp);
 $("shareBtn2").addEventListener("click",shareApp);
 (function(){ const sui=$("shareUrlInput"); if(!sui)return; sui.value=(store.get("share_url","")||"")||shareUrl(); sui.addEventListener("change",e=>{ store.set("share_url",(e.target.value||"").trim()); toast("Share link saved"); }); })();
 let _lpTimer=null,_lpSuppress=false,_lpEl=null;
-document.addEventListener("pointerdown",e=>{ const w=e.target.closest(".qw"); if(!w)return; _lpEl=w; _lpSuppress=false; _lpTimer=setTimeout(()=>{ _lpTimer=null; _lpSuppress=true; w.classList.add("qw-lit"); openLetters(w.textContent); },420); },{passive:true});
+document.addEventListener("pointerdown",e=>{ const w=e.target.closest(".qw"); if(!w)return; _lpEl=w; _lpSuppress=false; _lpTimer=setTimeout(()=>{ _lpTimer=null; _lpSuppress=true; w.classList.add("qw-lit"); openLetters(w.textContent, lpCtx(w)); },420); },{passive:true});
 document.addEventListener("pointerup",()=>{ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; } });
 document.addEventListener("pointermove",()=>{ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; if(_lpEl)_lpEl.classList.remove("qw-lit"); } });
 document.addEventListener("pointercancel",()=>{ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; } });
 document.addEventListener("click",e=>{
   if(_lpSuppress){ _lpSuppress=false; e.stopPropagation(); e.preventDefault(); return; }
   const w=e.target.closest(".qw");
-  if(w && !w.closest(".rb-ayah")){ e.stopPropagation(); e.preventDefault(); openLetters(w.textContent); } // tap a word (except Book mode, where tap marks read)
+  if(w && !w.closest(".rb-ayah")){ e.stopPropagation(); e.preventDefault(); openLetters(w.textContent, lpCtx(w)); } // tap a word (except Book mode, where tap marks read)
 },true);
 $("lpClose").addEventListener("click",closeLetters);
 $("letterPop").addEventListener("click",e=>{ if(e.target.id==="letterPop")closeLetters(); });
@@ -3300,7 +3331,7 @@ $("srchBody").addEventListener("click",e=>{ const go=e.target.closest("[data-g]"
 $("recTransOn").checked=recTrans;
 $("recTransOn").addEventListener("change",e=>{ recTrans=e.target.checked; store.set("rec_trans",recTrans); if(recStyle==="book"){recStyle="cards";store.set("rec_style","cards");} updateStyleSeg(); if(batchItems.length)paintBatch(); toast(recTrans?"Translation shown":"Translation hidden"); });
 $("recStyleSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setRecStyle(b.dataset.style)));
-function updateTajUI(){ const btn=$("recTajTog"); if(btn){ btn.classList.toggle("on",tajColor); btn.setAttribute("aria-pressed",tajColor?"true":"false"); } const lg=$("recTajLegend"); if(lg) lg.innerHTML = tajColor ? tajLegendHtml() : ""; }
+function updateTajUI(){ const btn=$("recTajTog"); if(btn){ btn.classList.toggle("on",tajColor); btn.setAttribute("aria-pressed",tajColor?"true":"false"); } const lg=$("recTajLegend"); if(lg){ lg.innerHTML = tajColor ? tajLegendHtml() : ""; wireTajLegends(); } }
 if($("recTajTog")) $("recTajTog").addEventListener("click",()=>{ tajColor=!tajColor; store.set("rec_tajweed",tajColor); updateTajUI(); if(batchItems.length)paintBatch(); const pr=$("planReaderModal"); if(pr&&!pr.hidden)renderPrBody(); toast(tajColor?"Tajwīd colours on 🎨":"Tajwīd colours off"); });
 updateTajUI();
 updateStyleSeg();
