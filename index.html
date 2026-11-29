@@ -279,8 +279,9 @@ details.tune .body{padding:0 0 14px;display:grid;gap:12px}
 @keyframes fall{0%{transform:translate3d(0,-18vh,0)}100%{transform:translate3d(-7vh,122vh,0)}}
 @keyframes snowfall{0%{transform:translateY(-15vh) translateX(0)}50%{transform:translateX(14px)}100%{transform:translateY(118vh) translateX(-10px)}}
 /* translucent sun/moon shown in front, only on the main page */
-.frontsun{position:fixed;width:150px;height:150px;border-radius:50%;pointer-events:none;z-index:6;opacity:0;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:left 2.5s linear,top 2.5s linear,opacity 1.4s,background 2.5s linear}
-body[data-view="recite"] .frontsun.show,body[data-view="prayer"] .frontsun.show{opacity:1}
+.frontsun{position:fixed;width:150px;height:150px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:left 2.5s linear,top 2.5s linear,opacity 1.4s,background 2.5s linear}
+body[data-view="prayer"] .frontsun.show{opacity:1}
+body[data-view="recite"] .frontsun.show{opacity:.5}
 .flash{position:fixed;inset:0;z-index:4;pointer-events:none;background:rgba(222,232,255,0)}
 .flash.go{animation:lightning 2.2s ease-out}
 @keyframes lightning{0%,100%{background:rgba(222,232,255,0)}2%{background:rgba(222,232,255,.45)}6%{background:rgba(222,232,255,.05)}9%{background:rgba(222,232,255,.38)}14%{background:rgba(222,232,255,0)}}
@@ -468,6 +469,13 @@ body.rec-view #treeSide{display:block}
 .tjl{font-weight:700;white-space:normal} .tjl::before{content:"● "}
 .tjl-s{display:block;color:var(--muted);font-size:10.5px;line-height:1.45;margin-top:1px}
 .tjl-dv{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif;direction:rtl;unicode-bidi:isolate}
+.dv-txt{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif;direction:rtl;text-align:right;line-height:1.95}
+/* Language switch: both languages live in the DOM; CSS shows the active one. */
+body[data-lang="en"] [data-lo="dv"],body[data-lang="dv"] [data-lo="en"]{display:none!important}
+[data-lo="dv"]{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif}
+#langBtn{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif;font-weight:700}
+body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans Thaana",sans-serif}
+.dv-sep{border:0;border-top:1px dashed var(--line);margin:9px 0}
 .taj-legend b.tjl-dv{display:block;text-align:right;color:var(--ink);font-size:12.5px;margin-top:-1px}
 .tjl .tjl-dv{display:inline;font-weight:700}
 .tjl-row .tjl-s.tjl-dv{display:block;text-align:right;font-size:12.5px;line-height:1.7;color:var(--ink);opacity:.95;margin-top:2px}
@@ -558,7 +566,8 @@ body.rec-view #treeSide{display:block}
 .rb-num{font-family:var(--f-mono);font-size:12px;color:var(--brass);border:1.5px solid var(--brass);border-radius:50%;width:1.9em;height:1.9em;line-height:1;display:inline-grid;place-items:center;margin:0 5px;vertical-align:middle;unicode-bidi:isolate}
 .rec-booktip{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
 .rec-ayah .mn{font-size:14px;color:var(--ink);opacity:.92}
-.rec-ayah.read{opacity:.62}
+.rec-ayah.read{background:var(--surface);border-color:color-mix(in srgb,var(--on) 38%,var(--line))}
+.rec-ayah.read .ar,.rec-ayah.read .mn,.rec-ayah.read .dv,.rec-ayah.read .rec-ref{opacity:.55}
 .rec-read{justify-self:start;margin-top:2px;padding:5px 13px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--on);border-radius:999px;cursor:pointer}
 .rec-ayah.read .rec-read{background:var(--band);color:var(--band-ink);border-color:var(--band)}
 /* Dhivehi (Thaana, right-to-left) — official Maldivian translation.
@@ -708,6 +717,7 @@ body.rec-view #treeSide{display:block}
       <div style="display:flex;align-items:center;gap:12px">
         <button class="theme-btn" id="searchBtn" aria-label="Search the Qur'ān" title="Search the Qur'ān">🔍</button>
         <button class="theme-btn" id="shareBtn" aria-label="Share app" title="Share app">📤</button>
+        <button class="theme-btn" id="langBtn" aria-label="Switch language" title="Switch language (English / ދިވެހި)">ދ</button>
         <button class="theme-btn" id="themeBtn" aria-label="Change theme" title="Change theme">☀︎</button>
         <div class="dates"><div class="hijri" id="hijri"></div><div id="greg"></div></div>
       </div>
@@ -765,11 +775,11 @@ body.rec-view #treeSide{display:block}
 
   <!-- ============ PRAYER ============ -->
   <section class="view" id="view-prayer">
-    <header><h1>Settings</h1></header>
+    <header><h1 data-i18n="nav.settings">Settings</h1></header>
 
     <div class="next" id="nextCard" aria-live="polite">
       <div>
-        <div class="eyebrow">Next prayer · <span id="placeLabel"></span></div>
+        <div class="eyebrow"><span data-i18n="set.nextprayer">Next prayer</span> · <span id="placeLabel"></span></div>
         <div class="next-row">
           <div><div class="next-name" id="nextName">—</div><div class="next-at" id="nextAt"></div></div>
           <div class="countdown" id="countdown">--:--:--</div>
@@ -785,9 +795,9 @@ body.rec-view #treeSide{display:block}
     <div class="times" aria-label="Today's prayer times"><ol id="list"></ol></div>
 
     <details class="settings" id="setPanel" open>
-      <summary class="set-sum"><h2>Preferences</h2><span class="set-x" aria-hidden="true">▾</span></summary>
+      <summary class="set-sum"><h2 data-i18n="set.pref">Preferences</h2><span class="set-x" aria-hidden="true">▾</span></summary>
       <div class="grid">
-        <label for="theme">Theme
+        <label for="theme"><span data-i18n="set.theme">Theme</span>
           <select id="theme">
             <option value="auto">Auto — Sun &amp; Moon</option>
             <option value="day">Day (light)</option>
@@ -795,8 +805,8 @@ body.rec-view #treeSide{display:block}
             <option value="ramadan">Ramadan</option>
           </select>
         </label>
-        <label for="city">Location<select id="city"></select></label>
-        <label for="method">Calculation method
+        <label for="city"><span data-i18n="set.location">Location</span><select id="city"></select></label>
+        <label for="method"><span data-i18n="set.method">Calculation method</span>
           <select id="method">
             <option value="Maldives">Maldives (approx. — fine-tune below)</option>
             <option value="Karachi">Univ. of Islamic Sciences, Karachi (18°/18°)</option>
@@ -806,10 +816,10 @@ body.rec-view #treeSide{display:block}
             <option value="Makkah">Umm al-Qura, Makkah (18.5°/90 min)</option>
           </select>
         </label>
-        <label for="asr">Asr
+        <label for="asr"><span data-i18n="set.asr">Asr</span>
           <select id="asr"><option value="2">Hanafi (shadow ×2)</option><option value="1">Shafi'i, Maliki, Hanbali (shadow ×1)</option></select>
         </label>
-        <label for="early">Extra reminder before
+        <label for="early"><span data-i18n="set.early">Extra reminder before</span>
           <select id="early"><option value="0">None</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option></select>
         </label>
         <div class="coords" id="customBox" hidden>
@@ -817,12 +827,12 @@ body.rec-view #treeSide{display:block}
           <label for="lng">Longitude<input type="number" id="lng" step="0.0001" min="-180" max="180"></label>
         </div>
         <label for="tz" id="tzBox" hidden>Time zone<select id="tz"></select></label>
-        <label for="sound">Sound<select id="sound"><option value="chime">Soft bell (built in)</option><option value="file">My audio file (e.g. an adhan)</option></select></label>
+        <label for="sound"><span data-i18n="set.sound">Sound</span><select id="sound"><option value="chime">Soft bell (built in)</option><option value="file">My audio file (e.g. an adhan)</option></select></label>
         <label for="file" id="fileBox" hidden>Audio file<input type="file" id="file" accept="audio/*"><span class="file-state" id="fileState">No file chosen yet. Choose an MP3 or similar.</span></label>
       </div>
 
       <details class="tune">
-        <summary>Correct the times</summary>
+        <summary data-i18n="set.correct">Correct the times</summary>
         <div class="body">
           <p class="note">Official Maldives times can differ by a few minutes. Nudge each prayer below (applies every day), or set today's exact times.</p>
           <div id="adjRows"></div>
@@ -841,40 +851,40 @@ body.rec-view #treeSide{display:block}
       </details>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        <input type="checkbox" id="azkarRemind" style="width:auto">Remind me for morning &amp; evening Azkar
+        <input type="checkbox" id="azkarRemind" style="width:auto"><span data-i18n="set.azkarremind">Remind me for morning &amp; evening Azkar</span>
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        <input type="checkbox" id="weatherOn" style="width:auto">Show weather, and rain on the screen when it's raining
+        <input type="checkbox" id="weatherOn" style="width:auto"><span data-i18n="set.weather">Show weather, and rain on the screen when it's raining</span>
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        Corner companion
+        <span data-i18n="set.companion">Corner companion</span>
         <select id="mascotSel" style="width:auto;flex:0 0 auto"><option value="man">Man</option><option value="woman">Woman</option></select>
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        Qur'ān āyāt to read per day
+        <span data-i18n="set.perday">Qur'ān āyāt to read per day</span>
         <input type="number" id="recPerDayInput" min="1" max="20" style="width:66px;flex:0 0 auto">
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        <input type="checkbox" id="recTransOn" style="width:auto">Show translation in Qur'ān recitation
+        <input type="checkbox" id="recTransOn" style="width:auto"><span data-i18n="set.showtrans">Show translation in Qur'ān recitation</span>
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        <input type="checkbox" id="readRemindOn" style="width:auto">Daily reminder: “Did you read today's Qur'ān?”
+        <input type="checkbox" id="readRemindOn" style="width:auto"><span data-i18n="set.dailyremind">Daily reminder: “Did you read today's Qur'ān?”</span>
       </label>
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        Remind me at
+        <span data-i18n="set.remindat">Remind me at</span>
         <input type="time" id="readRemindTime" style="width:auto;flex:0 0 auto">
       </label>
       <label style="text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:10px;display:flex;font-size:14px;color:var(--ink)">
-        <input type="checkbox" id="postPrayerOn" style="width:auto">After each prayer, remind me to recite (Āyat al-Kursī &amp; the 3 Quls)
+        <input type="checkbox" id="postPrayerOn" style="width:auto"><span data-i18n="set.postprayer">After each prayer, remind me to recite (Āyat al-Kursī &amp; the 3 Quls)</span>
       </label>
 
       <label style="text-transform:none;letter-spacing:0;flex-direction:column;align-items:stretch;gap:6px;display:flex;font-size:14px;color:var(--ink)">
-        Your app web address (used when sharing)
+        <span data-i18n="set.weburl">Your app web address (used when sharing)</span>
         <input type="url" id="shareUrlInput" inputmode="url" placeholder="https://your-site.example/…" style="width:100%">
       </label>
       <button class="btn-brass" id="shareBtn2" style="width:100%">📤 Share this app</button>
@@ -884,28 +894,42 @@ body.rec-view #treeSide{display:block}
         <p class="note" style="flex:1;min-width:180px">Tap a bell beside a prayer to silence it. Reminders ring only while this page is open.</p>
       </div>
       <div class="src-note">
-        <div class="src-ttl">Sources</div>
-        <ul>
+        <div class="src-ttl" data-lo="en">Sources</div>
+        <ul data-lo="en">
           <li><b>Qur'ān (Arabic):</b> Uthmānī script — King Fahd Glorious Qur'ān Printing Complex, via Tanzil.net.</li>
           <li><b>English meaning:</b> Ṣaḥīḥ International.</li>
           <li><b>Dhivehi meaning:</b> Official Maldivian translation — Office of the President, Maldives.</li>
           <li><b>Delivered by:</b> the AlQuran Cloud API (alquran.cloud).</li>
         </ul>
-        <div class="src-ttl" style="margin-top:10px">Authenticity &amp; completeness</div>
-        <ul>
+        <div class="src-ttl dv-txt" data-lo="dv" lang="dv" dir="rtl" style="margin-top:8px">މަސްދަރުތައް</div>
+        <ul class="dv-txt" data-lo="dv" lang="dv" dir="rtl">
+          <li><b>ޤުރުއާން (ޢަރަބި):</b> ޢުޘްމާނީ ރަސްމު — ކިންގް ފަހަދް ގްލޯރިއަސް ޤުރްއާން ޕްރިންޓިންގ ކޮމްޕްލެކްސް، ތަންޒީލް.ނެޓް (Tanzil.net) މެދުވެރިކޮށް.</li>
+          <li><b>އިނގިރޭސި ތަރުޖަމާ:</b> ޞަޙީޙް އިންޓަނޭޝަނަލް.</li>
+          <li><b>ދިވެހި ތަރުޖަމާ:</b> ދިވެހިރާއްޖޭގެ ރަސްމީ ތަރުޖަމާ — ރައީސުލްޖުމްހޫރިއްޔާގެ އޮފީސް، ދިވެހިރާއްޖެ.</li>
+          <li><b>ފޯރުކޮށްދެނީ:</b> އަލްޤުރްއާން ކްލައުޑް އޭ.ޕީ.އައި (alquran.cloud).</li>
+        </ul>
+        <div class="src-ttl" data-lo="en" style="margin-top:10px">Authenticity &amp; completeness</div>
+        <ul data-lo="en">
           <li>The Arabic is the verified <b>Uthmānī (Ḥafṣ)</b> text — not typed by hand — so letters and vowel marks match the printed muṣḥaf.</li>
           <li>The app carries all <b>114 sūrahs and 6,236 āyāt</b>, in order, with nothing omitted.</li>
           <li>To double-check any āyah, compare it with an official muṣḥaf or <b>tanzil.net</b> / <b>quran.com</b> — the same source text.</li>
           <li>If you ever spot a difference, it's worth reporting to Tanzil/QuranComplex; please also let me know and I'll look into it.</li>
         </ul>
+        <div class="src-ttl dv-txt" data-lo="dv" lang="dv" dir="rtl" style="margin-top:8px">ޞައްޙަކަމާއި ފުރިހަމަކަން</div>
+        <ul class="dv-txt" data-lo="dv" lang="dv" dir="rtl">
+          <li>ޢަރަބި ބަހުންވާ ބަޔަކީ ކަށަވަރުކުރެވިފައިވާ <b>ޢުޘްމާނީ (ޙަފްޞު)</b> މަޠުނެވެ — މިއީ އަތުން ޓައިޕްކޮށްފައިވާ ލިޔުމެއް ނޫނެވެ — އެހެންކަމުން އަކުރުތަކާއި ފިލިތައް ޗާޕުކޮށްފައިވާ މުޞްޙަފާ އެއްގޮތްވާނެއެވެ.</li>
+          <li>މި އެޕްލިކޭޝަންގައި އެއްވެސް މިންވަރެއް އުނިކުރުމެއް ނެތި، ތަރުތީބުން ހުރިހާ <b>114 ސޫރަތާއި 6,236 އާޔަތް</b> ހިމެނިފައިވާނެއެވެ.</li>
+          <li>އެއްވެސް އާޔަތެއް ޔަޤީންކުރުމަށްޓަކައި، ރަސްމީ މުޞްޙަފަކާ ނުވަތަ <b>tanzil.net</b> / <b>quran.com</b> އާ އަޅާކިޔާލެވިދާނެއެވެ — މިއީ ހަމަ އެއް މަސްދަރެކެވެ.</li>
+          <li>އެއްވެސް ތަފާތެއް ފާހަގަކުރެވިއްޖެނަމަ، އެކަން ތަންޒީލް ނުވަތަ ޤުރްއާން ކޮމްޕްލެކްސް އަށް ރިޕޯޓުކުރުން މުހިންމެވެ؛ އަދި އަޅުގަނޑަށްވެސް އަންގަވައިދެއްވުން އެދެމެވެ، އޭރުން އަޅުގަނޑު އެކަން ބަލައިދޭނަމެވެ.</li>
+        </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 71</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 73</p>
     </details>
   </section>
 
   <!-- ============ AZKAR ============ -->
   <section class="view" id="view-azkar">
-    <header><h1>Azkār</h1><div class="dates" id="azkarDate"></div></header>
+    <header><h1 data-i18n="nav.azkar">Azkār</h1><div class="dates" id="azkarDate"></div></header>
     <div class="seg" role="tablist">
       <button role="tab" id="segMorning" aria-selected="true">☀︎ Morning</button>
       <button role="tab" id="segEvening" aria-selected="false">☾ Evening</button>
@@ -926,7 +950,7 @@ body.rec-view #treeSide{display:block}
 
   <!-- ============ TASBIH ============ -->
   <section class="view" id="view-tasbih">
-    <header><h1>Tasbīḥ</h1></header>
+    <header><h1 data-i18n="nav.tasbih">Tasbīḥ</h1></header>
     <div class="tasbih">
       <div class="tsteps" id="tSteps"></div>
       <button class="tapzone" id="dial" aria-label="Count">
@@ -966,7 +990,7 @@ body.rec-view #treeSide{display:block}
 
   <!-- ============ QIBLA ============ -->
   <section class="view" id="view-qibla">
-    <header><h1>Qibla</h1></header>
+    <header><h1 data-i18n="nav.qibla">Qibla</h1></header>
     <div class="qibla">
       <div class="qbearing" id="qBearing">—</div>
       <p class="qsub" id="qFrom"></p>
@@ -999,8 +1023,9 @@ body.rec-view #treeSide{display:block}
 
   <!-- ============ DUʿĀʾ ============ -->
   <section class="view" id="view-duas">
-    <header><h1>Duʿāʾ</h1></header>
-    <p class="note">Supplications for everyday life. Pick a situation — each has the Arabic, how to read it, and its meaning.</p>
+    <header><h1 data-i18n="nav.duas">Duʿāʾ</h1></header>
+    <p class="note" data-lo="en">Supplications for everyday life. Pick a situation — each has the Arabic, how to read it, and its meaning.</p>
+    <p class="note dv-txt" data-lo="dv" lang="dv" dir="rtl">ދިރިއުޅުމުގެ ކޮންމެ ދުވަހަކަށް ބޭނުންވާ ދުޢާތައް. ޙާލަތެއް ޚިޔާރުކުރައްވާ — ކޮންމެ ދުޢާއެއްގެ ޢަރަބި، ކިޔާނެ ގޮތް، އަދި މާނަ ހިމެނިފައިވާނެއެވެ.</p>
     <div class="duacats" id="duaCats"></div>
     <div class="azkar" id="duaList"></div>
   </section>
@@ -1095,13 +1120,13 @@ body.rec-view #treeSide{display:block}
 </div>
 
 <nav class="nav" aria-label="Sections">
-  <button id="navRecite" aria-current="true"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.3-5-1.3-7 0v12c2-1.3 5-1.3 7 0 2-1.3 5-1.3 7 0V6c-2-1.3-5-1.3-7 0z"/><path d="M12 6v12"/></svg>Recite</button>
-  <button id="navQibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.6 6.2L8.5 15.5l2.6-6.2z" fill="currentColor" stroke="none"/></svg>Qibla</button>
-  <button id="navAzkar"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z"/></svg>Azkār</button>
-  <button id="navTasbih"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="9" r="2.2"/><circle cx="18" cy="9" r="2.2"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="16" r="2.2"/></svg>Tasbīḥ</button>
-  <button id="navDuas"><svg viewBox="0 0 24 24"><path d="M12 3c-2 3-5 4-5 8a5 5 0 0 0 10 0c0-4-3-5-5-8z"/><path d="M9 20h6"/></svg>Duʿāʾ</button>
-  <button id="navLearn"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>Learn</button>
-  <button id="navPrayer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</button>
+  <button id="navRecite" aria-current="true"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.3-5-1.3-7 0v12c2-1.3 5-1.3 7 0 2-1.3 5-1.3 7 0V6c-2-1.3-5-1.3-7 0z"/><path d="M12 6v12"/></svg><span data-i18n="nav.recite">Recite</span></button>
+  <button id="navQibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.6 6.2L8.5 15.5l2.6-6.2z" fill="currentColor" stroke="none"/></svg><span data-i18n="nav.qibla">Qibla</span></button>
+  <button id="navAzkar"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z"/></svg><span data-i18n="nav.azkar">Azkār</span></button>
+  <button id="navTasbih"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="9" r="2.2"/><circle cx="18" cy="9" r="2.2"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="16" r="2.2"/></svg><span data-i18n="nav.tasbih">Tasbīḥ</span></button>
+  <button id="navDuas"><svg viewBox="0 0 24 24"><path d="M12 3c-2 3-5 4-5 8a5 5 0 0 0 10 0c0-4-3-5-5-8z"/><path d="M9 20h6"/></svg><span data-i18n="nav.duas">Duʿāʾ</span></button>
+  <button id="navLearn"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg><span data-i18n="nav.learn">Learn</span></button>
+  <button id="navPrayer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span data-i18n="nav.settings">Settings</span></button>
 </nav>
 
 <button class="fab" id="fab" aria-label="Count dhikr"><span class="fc" id="fabCount">0</span><span class="fl">dhikr</span></button>
@@ -1241,12 +1266,12 @@ const LOCATIONS=[
 const locById=id=>LOCATIONS.find(l=>l.id===id);
 const METHODS={ Maldives:{fajr:19,isha:17}, Karachi:{fajr:18,isha:18}, MWL:{fajr:18,isha:17}, ISNA:{fajr:15,isha:15}, Egypt:{fajr:19.5,isha:17.5}, Makkah:{fajr:18.5,ishaMin:90} };
 const PRAYERS=[
-  {k:"fajr",en:"Fajr",ar:"الفجر",alarm:true},
-  {k:"sunrise",en:"Sunrise",ar:"الشروق",alarm:false},
-  {k:"dhuhr",en:"Dhuhr",ar:"الظهر",alarm:true},
-  {k:"asr",en:"Asr",ar:"العصر",alarm:true},
-  {k:"maghrib",en:"Maghrib",ar:"المغرب",alarm:true},
-  {k:"isha",en:"Isha",ar:"العشاء",alarm:true},
+  {k:"fajr",en:"Fajr",dv:"ފަތިސް",ar:"الفجر",alarm:true},
+  {k:"sunrise",en:"Sunrise",dv:"އިރުއަރާ",ar:"الشروق",alarm:false},
+  {k:"dhuhr",en:"Dhuhr",dv:"މެންދުރު",ar:"الظهر",alarm:true},
+  {k:"asr",en:"Asr",dv:"ޢަޞުރު",ar:"العصر",alarm:true},
+  {k:"maghrib",en:"Maghrib",dv:"މަޣްރިބު",ar:"المغرب",alarm:true},
+  {k:"isha",en:"Isha",dv:"ޢިޝާ",ar:"العشاء",alarm:true},
 ];
 
 /* =================== ASTRONOMY (unchanged, validated) =================== */
@@ -1405,7 +1430,7 @@ function build(){
   PRAYERS.forEach(p=>{
     const li=document.createElement("li"); li.dataset.k=p.k; const on=!!S.bells[p.k];
     const ed=todayTimes._edited[p.k]?`<span class="edited">set</span>`:"";
-    li.innerHTML=`<div class="pname"><b>${p.en}</b><span class="ar" lang="ar">${p.ar}</span>${p.alarm?"":`<small>no alarm</small>`}</div>
+    li.innerHTML=`<div class="pname"><b>${L2(p.en,p.dv)}</b><span class="ar" lang="ar">${p.ar}</span>${p.alarm?"":`<small>${L2("no alarm","އެލާމެއް ނެތް")}</small>`}</div>
       <div class="ptime">${fmtTime(todayTimes[p.k],P.tz)}${ed}</div>
       <button class="bell ${p.alarm?"":"none"}" aria-pressed="${on}" aria-label="${p.en} reminder ${on?"on":"off"}" ${p.alarm?"":`tabindex="-1" aria-hidden="true"`}>${on?BELL:BELL_OFF}</button>`;
     if(p.alarm) li.querySelector("button").onclick=()=>{ S.bells[p.k]=!S.bells[p.k]; store.set("bells",S.bells); build(); };
@@ -1428,8 +1453,8 @@ function tick(silent){
   const now=Date.now();
   const next=schedule.find(s=>s.alarm&&s.at.getTime()>now)||schedule.find(s=>s.at.getTime()>now&&!s.azkar);
   if(next){
-    $("nextName").innerHTML=`${next.en}<span class="ar" lang="ar">${next.ar}</span>`;
-    $("nextAt").textContent=(next.day?"Tomorrow at ":"at ")+fmtTime(next.at,P.tz);
+    $("nextName").innerHTML=`${L2(next.en,(PRAYERS.find(x=>x.k===next.k)||{}).dv||next.en)}<span class="ar" lang="ar">${next.ar}</span>`;
+    $("nextAt").textContent=(next.day?(uiLang==="dv"?"މާދަމާ ":"Tomorrow at "):(uiLang==="dv"?"":"at "))+fmtTime(next.at,P.tz);
     let s=Math.max(0,Math.floor((next.at-now)/1000));
     const h=Math.floor(s/3600); s-=h*3600; const mi=Math.floor(s/60); s-=mi*60;
     $("countdown").textContent=[h,mi,s].map(n=>pad(n)).join(":");
@@ -1807,6 +1832,29 @@ function applyTheme(){
 $("themeBtn").onclick=()=>{ const order=["auto","day","night","ramadan"]; S.apptheme=order[(order.indexOf(S.apptheme)+1)%order.length]; store.set("apptheme",S.apptheme); applyTheme();
   toast("Theme: "+({auto:"Auto — Sun & Moon",day:"Day",night:"Night",ramadan:"Ramadan"}[S.apptheme])); };
 $("theme").addEventListener("change",e=>{ S.apptheme=e.target.value; store.set("apptheme",S.apptheme); applyTheme(); });
+/* ---- Language switch (English / ދިވެހި). Static labels use data-i18n; dynamic pairs use data-lo. ---- */
+let uiLang=store.get("ui_lang","en");
+const I18N_DV={
+  "nav.recite":"ކިޔަވާ","nav.qibla":"ޤިބްލަ","nav.azkar":"އަޛްކާރު","nav.tasbih":"ތަސްބީޙަ","nav.duas":"ދުޢާ","nav.learn":"އުނގެނޭ","nav.settings":"ސެޓިންގްސް",
+  "set.title":"ސެޓިންގްސް","set.pref":"ތަންޒީމުތައް","set.turnon":"ހަނދާންކޮށްދިނުންތައް އޮން ކުރައްވާ",
+  "set.theme":"ތީމް","set.location":"ތަން","set.method":"ވަގުތު ބަލާ ގޮތް","set.asr":"ޢަޞުރު","set.early":"އިތުރު ހަނދާންކޮށްދިނުމެއް ވަގުތު ޖެހުމުގެ ކުރިން","set.sound":"އަޑު",
+  "set.correct":"ވަގުތުތައް އިޞްލާޙު ކުރައްވާ","set.azkarremind":"ހެނދުނާއި ހަވީރުގެ އަޛްކާރު ހަނދާންކޮށްދެއްވާ","set.weather":"މޫސުމާއި، އަދި ވާރޭވެހޭއިރު ސްކްރީނުން ވާރޭ ދައްކުވައިދީ","set.companion":"ކަނުގެ އެކުވެރިޔާ",
+  "set.perday":"ދުވާލަކު ކިޔަވާނެ ޤުރްއާނުގެ އާޔަތްތައް","set.showtrans":"ޤުރްއާން ކިޔަވާއިރު ތަރުޖަމާ ދައްކުވައިދީ",
+  "set.dailyremind":"ދުވަހުގެ ހަނދާންކޮށްދިނުން: “މިއަދުގެ ޤުރްއާން ކިޔަވައިފިން ހެއްޔެވެ؟”","set.remindat":"ހަނދާންކޮށްދޭންވީ ވަގުތު","set.postprayer":"ކޮންމެ ނަމާދަކަށްފަހު، ކިޔެވުމަށް ހަނދާންކޮށްދެއްވާ (އާޔަތުލް ކުރުސި އަދި 3 ޤުލް)","set.weburl":"އެޕްގެ ވެބް އެޑްރެސް (ޙިއްޞާކުރާއިރު ބޭނުންކުރެވޭ)",
+  "set.nextprayer":"ދެން އޮތް ނަމާދު","set.noalarm":"އެލާމެއް ނެތް"
+};
+function applyI18n(){
+  try{ document.body.dataset.lang=uiLang; }catch(e){}
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    if(el.dataset.en===undefined)el.dataset.en=el.textContent;
+    const dv=I18N_DV[el.dataset.i18n];
+    el.textContent=(uiLang==="dv"&&dv)?dv:el.dataset.en;
+  });
+  const lb=$("langBtn"); if(lb)lb.textContent=uiLang==="dv"?"EN":"ދ";
+}
+function L2(en,dv){ return `<span data-lo="en">${en}</span><span data-lo="dv">${dv}</span>`; }
+function setLang(l){ uiLang=l; store.set("ui_lang",l); applyI18n(); try{ build&&build(); }catch(e){} const v=document.body.dataset.view; try{ if(v==="tasbih"){renderTasbih&&renderTasbih();renderDua&&renderDua();} if(v==="duas")renderDuas&&renderDuas(); if(v==="azkar")renderAzkar&&renderAzkar(); }catch(e){} applyI18n(); toast(l==="dv"?"ދިވެހި":"English"); }
+if($("langBtn"))$("langBtn").onclick=()=>setLang(uiLang==="en"?"dv":"en");
 
 /* =================== VERSE OF THE DAY =================== */
 const VERSES=[
@@ -2187,9 +2235,10 @@ const DUA_THEME={
   nature:{bg:"linear-gradient(160deg,#243b6b 0%,#3f7e86 100%)",glow:"rgba(150,210,235,.26)",motif:"🌧️"},
 };
 let duaCat="distress";
+const DUA_CAT_DV={distress:"ދަތިކަމާއި ހާސްކަން",special:"ޚާއްޞަ މުނާސަބަތުތައް",forgive:"ފާފަފުއްސެވުން އެދުން",guidance:"ތެދުމަގާއި ޢިލްމު",protect:"ރައްކާތެރިކަން",daily:"ދުވަހުގެ ދިރިއުޅުން",health:"ޞިއްޙަތާއި ޢާއިލާ",ease:"ޝުކުރުވެރިވުމާއި ލުއިފަސޭހަކަން",nature:"މޫސުމާއި ޤުދުރަތް"};
 function renderDuaCats(){
   const box=$("duaCats"); if(!box||box.dataset.built)return;
-  DUA_CATS.forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.textContent=c.name; b.dataset.id=c.id; b.onclick=()=>{ duaCat=c.id; renderDuas(); }; box.appendChild(b); });
+  DUA_CATS.forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML=L2(esc(c.name),DUA_CAT_DV[c.id]||c.name); b.dataset.id=c.id; b.onclick=()=>{ duaCat=c.id; renderDuas(); }; box.appendChild(b); });
   box.dataset.built="1";
 }
 function renderDuas(){
@@ -2198,7 +2247,7 @@ function renderDuas(){
   const cat=DUA_CATS.find(c=>c.id===duaCat)||DUA_CATS[0];
   const th=DUA_THEME[cat.id]||{bg:"var(--surface)",glow:"transparent",motif:"🤲"};
   const wrap=$("duaList"); wrap.innerHTML="";
-  const head=document.createElement("div"); head.className="dua-cat-head"; head.textContent=`${th.motif} ${cat.name} · ${cat.items.length}`; wrap.appendChild(head);
+  const head=document.createElement("div"); head.className="dua-cat-head"; head.innerHTML=`${th.motif} `+L2(esc(cat.name),DUA_CAT_DV[cat.id]||cat.name)+` · ${cat.items.length}`; wrap.appendChild(head);
   cat.items.forEach(d=>{
     const card=document.createElement("div"); card.className="zkr duacard";
     card.style.background=th.bg; card.style.setProperty("--glow",th.glow);
@@ -2346,7 +2395,9 @@ function updateRecDash(done,pct){
   const fin=new Date(); fin.setDate(fin.getDate()+days);
   let finStr=""; try{ finStr=fin.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}); }catch(e){}
   const emoji = pct>=90?"🏁":pct>=75?"🌟":pct>=50?"🔥":pct>=25?"💪":"🌱";
-  mv.innerHTML=`${emoji} <b>${left.toLocaleString()} āyāt</b> to go. At ${per}/day you'll finish in about <b>${days} day${days===1?"":"s"}</b>${finStr?` — around <b>${finStr}</b>`:""}. Read a little extra today and reach it sooner. 🤍`;
+  const finDv=finStr?fmtDvDate(fin,false):"";
+  mv.innerHTML=`<span data-lo="en">${emoji} <b>${left.toLocaleString()} āyāt</b> to go. At ${per}/day you'll finish in about <b>${days} day${days===1?"":"s"}</b>${finStr?` — around <b>${finStr}</b>`:""}. Read a little extra today and reach it sooner. 🤍</span>`+
+    `<div class="recmotiv-dv dv-txt" data-lo="dv" lang="dv" dir="rtl">🌱 ބާކީ <b>${left.toLocaleString()} އާޔަތް</b>. ދުވާލަކު ${per} އާޔަތް ކިޔަވާނަމަ ގާތްގަނޑަކަށް <b>${days} ދުވަސް</b> ތެރޭގައި ޚަތިމުކުރެވޭނެ${finDv?` — އެއީ ގާތްގަނޑަކަށް <b>${finDv}</b> ގައެވެ`:``}. މިއަދު ތަންކޮޅެއް އިތުރަށް ކިޔަވާލައިގެން، މި ތާރީޚަށްވުރެ އަވަހަށް ނިންމާލައްވާށެވެ. 🤍</div>`;
 }
 async function renderRecite(force){
   if($("recUndo"))$("recUndo").hidden = recPrev==null;
@@ -2451,6 +2502,9 @@ function todaySpecial(){
   return null;
 }
 let ramOpen=false;
+const DV_MONTHS=["ޖެނުއަރީ","ފެބުރުއަރީ","މާރިޗު","އޭޕްރީލް","މޭ","ޖޫން","ޖުލައި","އޯގަސްޓު","ސެޕްޓެމްބަރު","އޮކްޓޫބަރު","ނޮވެމްބަރު","ޑިސެމްބަރު"];
+const DV_WDAYS=["އާދީއްތަ","ހޯމަ","އަންގާރަ","ބުދަ","ބުރާސްފަތި","ހުކުރު","ހޮނިހިރު"];
+function fmtDvDate(d,wd){ try{ const s=`${d.getDate()} ${DV_MONTHS[d.getMonth()]} ${d.getFullYear()}`; return wd?`${DV_WDAYS[d.getDay()]}، ${s}`:s; }catch(e){ return ""; } }
 function renderRamadan(){
   const el=$("ramadanCard"); if(!el)return;
   const info=ramadanInfo();
@@ -2463,13 +2517,16 @@ function renderRamadan(){
     el.innerHTML=
       `<button class="ram-head" id="ramToggle" aria-expanded="${ramOpen}">`+
         `<span class="rh-emoji">🌙</span>`+
-        `<span class="rh-main"><b>Ramadan ${info.year}</b> · ${soon?"almost here!":days+" to go"}</span>`+
+        `<span class="rh-main">`+L2(`<b>Ramadan ${info.year}</b> · ${soon?"almost here!":days+" to go"}`,`<b>ރަމަޟާން ${info.year}</b> · ${soon?"ވަރަށް ގާތުގައި!":"ބާކީ "+info.daysUntil+" ދުވަސް"}`)+`</span>`+
         `<span class="rh-chev">${ramOpen?"▴":"▾"}</span>`+
       `</button>`+
       (ramOpen?`<div class="ram-body">`+
-        `<div class="rm-count">${days} to go</div>`+
+        `<div data-lo="en"><div class="rm-count">${days} to go</div>`+
         `<div class="rm-sub">Expected to begin around <b>${dateStr}</b> · subject to the moon sighting</div>`+
-        `<ul><li>Settle any missed fasts from last year</li><li>Build your Qur'ān habit now — aim to complete it in Ramadan</li><li>Increase in duʿāʾ, charity and night prayer</li></ul>`+
+        `<ul><li>Settle any missed fasts from last year</li><li>Build your Qur'ān habit now — aim to complete it in Ramadan</li><li>Increase in duʿāʾ, charity and night prayer</li></ul></div>`+
+        `<div class="dv-txt" data-lo="dv" lang="dv" dir="rtl"><div class="rm-count" style="text-align:right">ރަމަޟާން ${info.year} · ބާކީ ${info.daysUntil} ދުވަސް</div>`+
+        `<div class="rm-sub">ލަފާކުރެވެނީ ފެށޭނީ <b>${fmtDvDate(info.startD,true)}</b> ހިސާބުގައި · ހަނދު ފެނުމުގެ މައްޗަށް ބިނާވެގެން</div>`+
+        `<ul><li>ވޭތުވެދިޔަ އަހަރު ޤަޟާ ނުކުރެވި ހުރި ރޯދަތައް އަދާކުރައްވާ</li><li>މިހާރުން ފެށިގެން ޤުރްއާން ކިޔެވުން އާދައަކަށް ހައްދަވާ — މަޤްޞަދަކަށް ހައްދަވަންވީ ރަމަޟާން މަހު ޚަތިމުކުރުމަށް</li><li>ދުޢާކުރުމާއި، ޞަދަޤާތްދިނުމާއި އަދި ރޭއަޅުކަން އިތުރުކުރައްވާ</li></ul></div>`+
       `</div>`:``);
     const tg=$("ramToggle"); if(tg)tg.onclick=()=>{ ramOpen=!ramOpen; renderRamadan(); };
     return;
@@ -2777,7 +2834,7 @@ function renderPrBody(){
       lastS=o.sn; const ar=needsBism(o)?kahfStrip(o.ar):o.ar, read=idx<upto;
       const translit=recTranslit?`<div class="pr-tr">${esc(tajweedSoundLine(ar))}</div>`:"";
       const trans=recTrans?`${o.dv?`<div class="dv" lang="dv" dir="rtl">${o.dv}</div>`:""}<div class="mn">${esc(o.en)}</div>`:"";
-      html+=`<div class="kahf-ayah${read?' read':''}" data-g="${o.g}"><span class="num">${o.sn}:${o.ni}</span><button class="ay-play" data-g="${o.g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button><div class="ar" lang="ar" dir="rtl" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
+      html+=`<div class="kahf-ayah${read?' read':''}" data-g="${o.g}"><span class="num" title="${o.s} ${o.sn}:${o.ni}">${o.ni}</span><button class="ay-play" data-g="${o.g}" aria-label="Play recitation (Al-Ḥuṣarī)">🔊</button><div class="ar" lang="ar" dir="rtl" data-s="${o.sn}" data-a="${o.ni}">${qwrap(ar)}</div>${translit}${trans}<button class="kahf-read" data-k="${idx+1}">${read?"✓ Read":"Read to here"}</button></div>`;
     });
   }
   html+=`<button class="plan-start" id="prDone" style="width:100%;margin-top:8px">✓ I've read this portion</button>`;
@@ -2875,7 +2932,8 @@ function renderPlan(){
   if(!p||!p.on){
     const d=dayKeyNow();
     body.innerHTML=
-      `<div class="plan-intro">Finish the whole Qur'ān with a steady daily portion — read right here in the app, a little after each prayer. About <b>one juzʾ a day</b> completes the Qur'ān in a month. 🌙</div>`+
+      `<div class="plan-intro" data-lo="en">Finish the whole Qur'ān with a steady daily portion — read right here in the app, a little after each prayer. About <b>one juzʾ a day</b> completes the Qur'ān in a month. 🌙</div>`+
+      `<div class="plan-intro dv-txt" data-lo="dv" lang="dv" dir="rtl">ކޮންމެ ދުވަހަކުވެސް ވަކި މިންވަރެއް ކިޔަވައިގެން މުޅި ޤުރްއާން އެއްކޮށް ޚަތިމުކުރައްވާ — ކޮންމެ ނަމާދަކަށްފަހު ކުޑަ މިންވަރެއް، ސީދާ މި އެޕްގެ ތެރެއިން ކިޔަވާލައްވާ. ދުވަހަކު ގާތްގަނޑަކަށް <b>އެއް ފޮތް</b> ކިޔަވައިގެން، މަހެއްހާ ދުވަހުގެ ތެރޭގައި ޤުރްއާން އެއްކޮށް ޚަތިމުކުރެވޭނެއެވެ. 🌙</div>`+
       `<label class="plan-f"><span>Finish in</span><input type="number" id="planDays" min="3" max="120" value="${p&&p.days?p.days:30}"> days</label>`+
       `<div class="plan-f"><span>How to read?</span><div class="plan-seg" id="planMethod"><button data-m="prayer" class="on">After each prayer</button><button data-m="daily">Once a day</button></div></div>`+
       `<label class="plan-f"><span>Start date</span><input type="date" id="planStart" value="${d}"></label>`+
@@ -3355,7 +3413,7 @@ renderDua();
 renderFab();
 renderMascot();
 show(location.hash.slice(1)||"recite");
-updateKahfRemind(); writeReadRemind(); writePostPrayer(); renderSunnah();
+updateKahfRemind(); writeReadRemind(); writePostPrayer(); renderSunnah(); applyI18n();
 refreshWeather(false);
 setInterval(()=>refreshWeather(false), 20*60*1000);
 setInterval(()=>{ const [,,d]=ymdIn(P.tz,new Date()); if(d!==build.day){ build.day=d; build(); renderVerse(); renderMascot(); renderRamadan(); renderSpecial(); renderSunnah(); updateKahfRemind(); if(document.getElementById("view-azkar").classList.contains("active"))renderAzkar(); } applyTheme(); if(new Date().getSeconds()%20===0) renderSky(); kahfRemindTick(); readRemindTick(); postPrayerTick(); renderSunnah(); tick(false); },1000);
