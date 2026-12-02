@@ -753,6 +753,8 @@ body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans T
           <div class="rec-tile"><div class="rt-k">Reading now</div><div class="rt-v" id="rtSurah">—</div><div class="rt-s" id="rtSurahSub"></div></div>
           <div class="rec-tile"><div class="rt-k">This sūrah</div><div class="rt-v" id="rtToGo">—</div><div class="rt-barm"><i id="rtSurahBar"></i></div></div>
           <div class="rec-tile"><div class="rt-k">Up next</div><div class="rt-v" id="rtNext">—</div></div>
+          <div class="rec-tile"><div class="rt-k">Āyāt read</div><div class="rt-v" id="rtRead">0</div><div class="rt-s" id="rtReadSub"></div></div>
+          <div class="rec-tile"><div class="rt-k">Days reading</div><div class="rt-v" id="rtDays">0</div><div class="rt-s" id="rtDaysSub"></div></div>
         </div>
         <div class="rec-motiv" id="recMotiv"></div>
       </div>
@@ -923,7 +925,7 @@ body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans T
           <li>އެއްވެސް ތަފާތެއް ފާހަގަކުރެވިއްޖެނަމަ، އެކަން ތަންޒީލް ނުވަތަ ޤުރްއާން ކޮމްޕްލެކްސް އަށް ރިޕޯޓުކުރުން މުހިންމެވެ؛ އަދި އަޅުގަނޑަށްވެސް އަންގަވައިދެއްވުން އެދެމެވެ، އޭރުން އަޅުގަނޑު އެކަން ބަލައިދޭނަމެވެ.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 75</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 76</p>
     </details>
   </section>
 
@@ -2375,6 +2377,8 @@ function renderTree(pct){
   if(g>=1) P.push(`<g fill="#ffe29a">${tSpark(cx+cr*0.9,topY)}${tSpark(cx-cr*0.9,topY+cr*0.4)}</g>`);
   svg.innerHTML=P.join("");
 }
+function recDaysList(){ const a=store.get("rec_days",[]); return Array.isArray(a)?a:[]; }
+function logRecDay(){ const d=dayKeyNow(), a=recDaysList(); if(a.indexOf(d)<0){ a.push(d); store.set("rec_days",a); } }
 function updateRecDash(done,pct){
   const dash=$("recDash"); if(!dash)return; dash.hidden=false;
   const complete = done>=QURAN_TOTAL;
@@ -2392,6 +2396,11 @@ function updateRecDash(done,pct){
     if($("rtSurahBar"))$("rtSurahBar").style.width=(readIn/cur.len*100).toFixed(1)+"%";
     if($("rtNext"))$("rtNext").textContent = complete ? "🎉 Completed" : (cur.surah<114?`${cur.surah+1}. ${surahName(cur.surah+1)}`:"🎉 Final sūrah");
   }
+  const ndays=recDaysList().length;
+  if($("rtRead"))$("rtRead").textContent=done.toLocaleString();
+  if($("rtReadSub"))$("rtReadSub").textContent=`of ${QURAN_TOTAL.toLocaleString()}`;
+  if($("rtDays"))$("rtDays").textContent=ndays;
+  if($("rtDaysSub"))$("rtDaysSub").textContent = (ndays>0&&done>0) ? `${Math.round(done/ndays)}/day avg` : "mark an āyah to start";
   const mv=$("recMotiv"); if(!mv)return;
   if(complete){ mv.innerHTML="🎉 <b>Māshāʾ Allāh</b> — you have completed the Qur'ān. May Allah accept it from you."; return; }
   const fin=new Date(); fin.setDate(fin.getDate()+days);
@@ -2465,13 +2474,13 @@ function paintBatch(){
 function saverecPartial(){ recPartial = batchRead.size ? {start:batchStart, read:[...batchRead]} : null; store.set("rec_partial", recPartial); }
 function markAyahRead(g){
   if(batchRead.has(g)) batchRead.delete(g); else batchRead.add(g); // tap again to un-mark
-  if(batchRead.size) store.set("rec_active_day",dayKeyNow());
+  if(batchRead.size){ store.set("rec_active_day",dayKeyNow()); logRecDay(); }
   if(batchItems.length && batchItems.every((o,i)=>batchRead.has(batchStart+i))) completeBatch();
   else { saverecPartial(); paintBatch(); renderMascot(); }
 }
 function completeBatch(){
   recPrev=recPos; store.set("rec_prev",recPrev);                 // remember where we were, for undo
-  recPos=Math.max(recPos,batchEnd); store.set("rec_pos",recPos); store.set("rec_last",dayKeyNow());
+  recPos=Math.max(recPos,batchEnd); store.set("rec_pos",recPos); store.set("rec_last",dayKeyNow()); logRecDay();
   batchStart=0; batchItems=[]; batchRead.clear(); recPartial=null; store.set("rec_partial",null);
   celebrate("Māshā'Allāh",false); recScrollTop=true; renderRecite(true); renderMascot();
 }
