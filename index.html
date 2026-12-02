@@ -923,7 +923,7 @@ body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans T
           <li>އެއްވެސް ތަފާތެއް ފާހަގަކުރެވިއްޖެނަމަ، އެކަން ތަންޒީލް ނުވަތަ ޤުރްއާން ކޮމްޕްލެކްސް އަށް ރިޕޯޓުކުރުން މުހިންމެވެ؛ އަދި އަޅުގަނޑަށްވެސް އަންގަވައިދެއްވުން އެދެމެވެ، އޭރުން އަޅުގަނޑު އެކަން ބަލައިދޭނަމެވެ.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 73</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 74</p>
     </details>
   </section>
 
@@ -2379,19 +2379,21 @@ function updateRecDash(done,pct){
   const dash=$("recDash"); if(!dash)return; dash.hidden=false;
   const complete = done>=QURAN_TOTAL;
   const pos=Math.min(done+1,QURAN_TOTAL), cur=surahInfoFor(pos);
+  const per=Math.max(1,recPerDay), left=QURAN_TOTAL-done, days=Math.ceil(left/per);
+  const dword = n => uiLang==="dv" ? `${n} ދުވަސް` : `~${n} day${n===1?"":"s"}`;
   if($("rtPct"))$("rtPct").textContent=pct.toFixed(1)+"%";
   if(cur){
     const startG=cur.endGlobal-cur.len, readIn=Math.max(0,Math.min(cur.len,done-startG)), toGo=Math.max(0,cur.len-readIn);
-    if($("rtSurahCount"))$("rtSurahCount").textContent=`Sūrah ${cur.surah} of 114`;
+    const surahDays=Math.ceil(toGo/per);
+    if($("rtSurahCount"))$("rtSurahCount").textContent = complete ? "all 114 sūrahs ✓" : `finish in ${dword(days)} at ${per}/day`;
     if($("rtSurah"))$("rtSurah").textContent=`${cur.surah}. ${surahName(cur.surah)}`;
-    if($("rtSurahSub"))$("rtSurahSub").textContent=`āyah ${Math.min(readIn+1,cur.len)} of ${cur.len}`;
-    if($("rtToGo"))$("rtToGo").textContent = complete ? "Done ✓" : (toGo>0?`${toGo} āyāt to go`:"Done ✓");
+    if($("rtSurahSub"))$("rtSurahSub").textContent=`āyah ${Math.min(readIn+1,cur.len)} of ${cur.len} · sūrah ${cur.surah}/114`;
+    if($("rtToGo"))$("rtToGo").textContent = complete ? "done ✓" : (toGo>0?`${toGo} āyāt · ${dword(surahDays)}`:"done ✓");
     if($("rtSurahBar"))$("rtSurahBar").style.width=(readIn/cur.len*100).toFixed(1)+"%";
     if($("rtNext"))$("rtNext").textContent = complete ? "🎉 Completed" : (cur.surah<114?`${cur.surah+1}. ${surahName(cur.surah+1)}`:"🎉 Final sūrah");
   }
   const mv=$("recMotiv"); if(!mv)return;
   if(complete){ mv.innerHTML="🎉 <b>Māshāʾ Allāh</b> — you have completed the Qur'ān. May Allah accept it from you."; return; }
-  const left=QURAN_TOTAL-done, per=Math.max(1,recPerDay), days=Math.ceil(left/per);
   const fin=new Date(); fin.setDate(fin.getDate()+days);
   let finStr=""; try{ finStr=fin.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}); }catch(e){}
   const emoji = pct>=90?"🏁":pct>=75?"🌟":pct>=50?"🔥":pct>=25?"💪":"🌱";
