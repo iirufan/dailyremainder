@@ -368,14 +368,14 @@ body[data-view="recite"] .frontsun.show{opacity:.5}
 .rec-progtxt{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-2px}
 .rec-list{display:grid;gap:12px}
 .rec-ayah{border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:grid;gap:7px;background:var(--bg);scroll-margin-top:72px}
-.rec-dash{margin-top:11px;display:grid;gap:10px}
-.rec-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.rec-tile{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:var(--surface);display:grid;gap:2px;align-content:start}
-.rec-tile .rt-k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.rec-tile .rt-v{font-size:16px;font-weight:600;color:var(--ink);line-height:1.22}
-.rec-tile.big .rt-v{font-size:26px;letter-spacing:-.01em;color:var(--brass)}
-.rec-tile .rt-s{font-size:11.5px;color:var(--muted)}
-.rt-barm{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:4px}
+.rec-dash{margin-top:10px;display:grid;gap:7px}
+.rec-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.rec-tile{border:1px solid var(--line);border-radius:11px;padding:7px 9px;background:var(--surface);display:grid;gap:1px;align-content:start}
+.rec-tile .rt-k{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rec-tile .rt-v{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.2}
+.rec-tile.big .rt-v{font-size:21px;letter-spacing:-.01em;color:var(--brass)}
+.rec-tile .rt-s{font-size:10px;color:var(--muted)}
+.rt-barm{height:5px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:3px}
 .rt-barm i{display:block;height:100%;width:0;background:var(--brass);border-radius:999px;transition:width .3s ease}
 .rec-motiv{font-size:13px;line-height:1.55;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);background:linear-gradient(100deg,color-mix(in srgb,var(--band) 16%,var(--surface)),var(--surface))}
 .rec-motiv b{font-weight:600}
@@ -923,7 +923,7 @@ body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans T
           <li>އެއްވެސް ތަފާތެއް ފާހަގަކުރެވިއްޖެނަމަ، އެކަން ތަންޒީލް ނުވަތަ ޤުރްއާން ކޮމްޕްލެކްސް އަށް ރިޕޯޓުކުރުން މުހިންމެވެ؛ އަދި އަޅުގަނޑަށްވެސް އަންގަވައިދެއްވުން އެދެމެވެ، އޭރުން އަޅުގަނޑު އެކަން ބަލައިދޭނަމެވެ.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 74</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 75</p>
     </details>
   </section>
 
@@ -2388,7 +2388,7 @@ function updateRecDash(done,pct){
     if($("rtSurahCount"))$("rtSurahCount").textContent = complete ? "all 114 sūrahs ✓" : `finish in ${dword(days)} at ${per}/day`;
     if($("rtSurah"))$("rtSurah").textContent=`${cur.surah}. ${surahName(cur.surah)}`;
     if($("rtSurahSub"))$("rtSurahSub").textContent=`āyah ${Math.min(readIn+1,cur.len)} of ${cur.len} · sūrah ${cur.surah}/114`;
-    if($("rtToGo"))$("rtToGo").textContent = complete ? "done ✓" : (toGo>0?`${toGo} āyāt · ${dword(surahDays)}`:"done ✓");
+    if($("rtToGo"))$("rtToGo").textContent = complete ? "done ✓" : (toGo>0?`${toGo} to go · ${dword(surahDays)}`:"done ✓");
     if($("rtSurahBar"))$("rtSurahBar").style.width=(readIn/cur.len*100).toFixed(1)+"%";
     if($("rtNext"))$("rtNext").textContent = complete ? "🎉 Completed" : (cur.surah<114?`${cur.surah+1}. ${surahName(cur.surah+1)}`:"🎉 Final sūrah");
   }
