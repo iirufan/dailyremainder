@@ -925,7 +925,7 @@ body[data-lang="dv"] [data-i18n]{font-family:"Faruma","ThaanaEmbed","Noto Sans T
           <li>އެއްވެސް ތަފާތެއް ފާހަގަކުރެވިއްޖެނަމަ، އެކަން ތަންޒީލް ނުވަތަ ޤުރްއާން ކޮމްޕްލެކްސް އަށް ރިޕޯޓުކުރުން މުހިންމެވެ؛ އަދި އަޅުގަނޑަށްވެސް އަންގަވައިދެއްވުން އެދެމެވެ، އޭރުން އަޅުގަނޑު އެކަން ބަލައިދޭނަމެވެ.</li>
         </ul>
       </div>
-      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 76</p>
+      <p class="note" style="opacity:.55;text-align:center">Daily Reminder · Build 77</p>
     </details>
   </section>
 
@@ -2859,7 +2859,7 @@ function renderPrBody(){
   body.querySelectorAll(".rb-num").forEach(nel=>nel.onclick=ev=>{ ev.stopPropagation(); const k=+nel.dataset.k; prSetUpto(k===prUpto()?k-1:k); });
   const done=$("prDone"); if(done)done.onclick=()=>{ if(_prCtx&&_prCtx.sunnah) markSunnahDone(_prCtx.sid,true); else setPlanPortion(_prCtx.i,_prCtx.portions,true); closePlanReader(); };
 }
-function closePlanReader(){ stopRecite(); const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="hidden";}catch(e){} }
+function closePlanReader(){ stopRecite(); const m=$("planReaderModal"); if(m)m.hidden=true; try{document.body.style.overflow="";}catch(e){} }
 /* ---- Recitation audio: Shaykh Maḥmūd Khalīl al-Ḥuṣarī (muʿallim / teaching), per āyah ---- */
 const HUSARY_BASE="https://cdn.islamic.network/quran/audio/128/ar.husary/";
 let _recAudio=null,_recG=null,_recQueue=null,_recQi=0;
